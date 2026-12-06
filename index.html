@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050a18"><meta name="color-scheme" content="dark">
+<title>Earth Over Time · Voxel Edition</title><meta name="author" content="Rajat">
+<style>
+:root{box-sizing:border-box;--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:#050a18;color:#e8f2ff;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.g{background:rgba(8,16,38,.72);border:1px solid rgba(95,240,255,.3);border-radius:8px;padding:8px 10px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+button{font:inherit;color:#e8f2ff;background:rgba(95,240,255,.14);border:1px solid #5ff0ff;border-radius:8px;padding:6px 10px;cursor:pointer;touch-action:manipulation}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(#0b1a3a,#02050c);z-index:9;padding:16px;overflow-y:auto;touch-action:pan-y}
+#start h1{font:300 clamp(30px,7vw,72px)/1.1 Georgia,serif;margin:0 0 8px;text-shadow:0 0 24px #5ff0ff}
+.big{border-color:#f2c14e;color:#f2c14e;letter-spacing:.12em;text-transform:uppercase;padding:12px 22px;margin-top:18px}
+#vg{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.38))}
+#map{position:fixed;left:calc(14px + var(--sal));bottom:calc(14px + var(--sab));width:150px;height:150px;border-radius:50%;overflow:hidden;border:3px solid #f2c14e;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.6);z-index:3;background:#0a1226;pointer-events:none}#map canvas{position:static;width:100%;height:100%;display:block}
+@media(pointer:coarse){#map{left:auto;right:calc(14px + var(--sar));bottom:calc(92px + var(--sab));width:104px;height:104px}}
+#cr2{position:fixed;left:calc(8px + var(--sal));top:calc(6px + var(--sat));font-size:11px;letter-spacing:.08em;color:#f2c14e;opacity:.85;z-index:3;pointer-events:none}.cr{letter-spacing:.25em;font-size:13px;color:#f2c14e;margin:22px 0 0}#nr{position:fixed;right:calc(8px + var(--sar));top:calc(148px + var(--sat));z-index:3;font-size:13px}
+#tl{position:fixed;top:calc(22px + var(--sat));left:50%;transform:translateX(-50%);display:flex;gap:3px;max-width:98vw;overflow-x:auto;z-index:3;touch-action:pan-x;scrollbar-width:none}
+#tl button{flex:none;padding:4px 7px;font-size:12px;white-space:nowrap;background:rgba(8,16,38,.7)}#tl button.on{background:#f2c14e;color:#050a18;border-color:#f2c14e}
+#info{position:fixed;left:calc(8px + var(--sal));top:calc(60px + var(--sat));width:min(330px,44vw);max-height:46vh;overflow:auto;z-index:3;display:none;font-size:13px;touch-action:pan-y}
+#st{position:fixed;right:calc(8px + var(--sar));top:calc(60px + var(--sat));z-index:3;font-size:13px;text-align:right;line-height:1.5}
+#hb{position:fixed;bottom:calc(10px + var(--sab));left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:6px}
+#hb button{padding:6px 12px;border-color:#f2c14e;color:#f2c14e;background:rgba(8,16,38,.7)}
+.row{display:flex;gap:8px;margin:2px 0}.row span{flex:0 0 58px;color:#f2c14e}#info p{margin:6px 0}#info small,#help small{opacity:.75;display:block;margin-top:4px}#x,#hx{min-width:32px;min-height:28px}
+.bar{height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin:3px 0 0 auto;overflow:hidden;width:140px}.bar i{display:block;height:100%;background:#f2c14e}
+#msg{position:fixed;left:50%;bottom:calc(60px + var(--sab));transform:translateX(-50%);z-index:30;max-width:90vw;display:none;background:rgba(120,20,20,.92);border:1px solid #ff8a8a;border-radius:8px;padding:8px 12px;font-size:13px;pointer-events:none;text-align:center}
+#help,#jr{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:80vh;overflow:auto;z-index:8;touch-action:pan-y;font-size:13px;line-height:1.5}
+#help button.on{background:#f2c14e;color:#050a18}
+.eh{margin:10px 0 2px;color:#f2c14e;font-weight:600}.je{display:block;width:100%;text-align:left;margin:2px 0;padding:4px 8px}.jh{opacity:.6;margin:2px 0;padding:4px 8px}.qo{display:block;width:100%;text-align:left;margin:5px 0;padding:6px 10px}#qz,#qb{margin-top:6px}
+#gt{position:fixed;left:50%;top:calc(88px + var(--sat));transform:translateX(-50%);z-index:12;display:none;background:rgba(8,16,38,.93);border:1px solid #f2c14e;color:#f2c14e;border-radius:8px;padding:8px 14px;font-size:14px;pointer-events:none;text-align:center;max-width:90vw}button:disabled{opacity:.5;cursor:wait}#ls{margin-top:10px;font-size:12px;opacity:.7;min-height:1em}#tk{display:none;max-width:520px}
+@media(pointer:coarse){#tl button{min-height:34px;font-size:13px}#hb button{min-height:34px}#tk{display:block}}
+@media(pointer:coarse) and (orientation:portrait){#info{width:calc(100vw - 16px - var(--sal) - var(--sar));max-height:30vh}#st{top:auto;right:auto;left:calc(8px + var(--sal));bottom:calc(150px + var(--sab));text-align:left}#nr{top:auto;right:auto;left:calc(8px + var(--sal));bottom:calc(255px + var(--sab))}.bar{margin-left:0}}
+#joy{position:fixed;left:calc(18px + var(--sal));bottom:calc(18px + var(--sab));width:120px;height:120px;border-radius:50%;border:2px solid rgba(95,240,255,.4);display:none;z-index:3}
+#knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(95,240,255,.5)}
+#act{position:fixed;right:calc(14px + var(--sar));bottom:calc(14px + var(--sab));display:none;gap:8px;z-index:3}#act button{width:62px;height:62px;border-radius:50%;background:rgba(8,16,38,.7)}
+@media(pointer:coarse){#joy{display:block}#act{display:flex}#keys{display:none}}
+#fx{position:fixed;inset:0;background:#fff;opacity:0;transition:opacity .5s;pointer-events:none;z-index:6;display:flex;align-items:center;justify-content:center;text-align:center;font:300 clamp(24px,7vw,72px) Georgia,serif;color:#0a1a3a}
+#cross{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid rgba(255,255,255,.75);border-radius:50%;pointer-events:none;z-index:2;mix-blend-mode:difference}
+</style></head><body>
+<canvas id="c"></canvas><div id="cross"></div>
+<div id="tl"></div><div id="st" class="g"></div><div id="info" class="g"></div>
+<div id="map"><canvas id="rd" width="300" height="300"></canvas></div>
+<div id="joy"><div id="knob"></div></div><div id="act"><button id="bJ">Jump</button><button id="bU">Info</button></div>
+<div id="vg"></div><div id="cr2">Earth Over Time · Designed by Rajat</div><div id="nr" class="g"></div><div id="fx"></div><div id="hb"><button id="hj" title="Field journal (J)">Journal</button><button id="hq" title="Help and settings (H)">? Help</button></div><div id="jr" class="g" style="display:none"></div><div id="gt"></div><div id="msg"></div><div id="help" class="g" style="display:none"><button id="hx" style="float:right;padding:0 8px">✕</button><b>Controls</b><br>Desktop: WASD / arrows move · Shift run · Space jump · drag to look · E or click to examine · 1–9, 0, − pick an era · + next era · H help.<br>Touch: left joystick moves · drag anywhere to look · Jump and Info buttons · tap an animal to examine it.<br><br><b>Graphics</b><br><span id="qs"><button data-q="auto">Auto</button> <button data-q="low">Low</button> <button data-q="med">Medium</button> <button data-q="high">High</button></span><small>Auto lowers detail if the frame rate drops. Low and Medium use a shorter view distance and lower resolution.</small><br><b>About the science</b><small>Dates follow current ICS values and are rounded. Fossils give structure, size and age; colours, soft tissue, behaviour and movement are artistic reconstructions. This is a selection of eras, not the full timeline (e.g. Ordovician, Silurian, Permian and Paleogene are skipped).</small><small>Earth Over Time · Designed by Rajat</small></div>
+<div id="start"><h1>Earth Over Time</h1><div>Voxel Edition · 4.54 billion years, one block at a time</div><button id="go" class="big" disabled>Loading…</button><div id="ls">Preparing the time machine…</div><p id="dm" style="max-width:520px;margin:14px 0 0;font-size:13px;color:#f2c14e"></p><p class="cr">Designed by Rajat</p><p id="keys">WASD or arrow keys move · Shift run · Space jump · drag to look · E or click to examine · keys 1–9, 0 and − pick an era, + goes to the next era · H for help</p><p id="tk">Left thumb: joystick · drag to look · Jump / Info buttons · tap an animal to examine it. Landscape gives the widest view, but portrait works too.</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const T3=window.THREE,$=function(s){return document.querySelector(s)};
+const fatal=function(t,m){document.body.innerHTML='<div style="padding:2em;max-width:30em;margin:auto;overflow:auto;height:100%"><h2 style="font-weight:300">'+t+'</h2><p>'+m+'</p><button onclick="location.reload()">Reload</button></div>'};
+if(!T3){fatal('The 3D library could not load','Three.js is loaded from a CDN. Check your connection (or any content blocker) and reload.');return}
+const coarse=matchMedia('(pointer:coarse)').matches;let R;
+try{R=new T3.WebGLRenderer({canvas:$('#c'),antialias:!coarse,powerPreference:'high-performance'})}catch(e){fatal('WebGL is unavailable','This app needs WebGL. Use a current browser with hardware acceleration enabled.');return}
+let PRm=coarse?1.5:2;const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(70,1,.1,900);cam.rotation.order='YXZ';
+function rs(){R.setPixelRatio(Math.min(window.devicePixelRatio||1,PRm));R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);addEventListener('orientationchange',function(){setTimeout(rs,250)});if(window.visualViewport)visualViewport.addEventListener('resize',rs);rs();
+let lost=0,toastT=0,errN=0;function toast(m,ms){const d=$('#msg');d.textContent=m;d.style.display='block';clearTimeout(toastT);if(ms)toastT=setTimeout(function(){d.style.display='none'},ms)}
+$('#c').addEventListener('webglcontextlost',function(e){e.preventDefault();lost=1;toast('Graphics context lost. Waiting for the browser to restore it…')});
+$('#c').addEventListener('webglcontextrestored',function(){lost=0;rs();toast('Graphics restored.',2500)});
+addEventListener('error',function(e){if(errN++<3)toast('Something went wrong: '+(e.message||'unknown error')+'. Reload if the world misbehaves.',8000)});
+addEventListener('unhandledrejection',function(){if(errN++<3)toast('A background task failed.',5000)});
+/* ---------- DATA ---------- */
+const D={rg:0,pl:[],an:[],wc:0x2f7fc0,cl:1,lava:0};
+const P=[
+{n:'Hadean',e:'Precambrian',a:4540,b:4000,t:'Molten, cratered crust under a thick CO₂ and steam atmosphere with no oxygen. Liquid-water oceans may have formed by ~4.4 Ba (zircon evidence). No life known.',sky:0x3a1208,top:0x2a2a2e,sub:0x1e1e22,sand:0x2a2a2e,sea:14,base:12,amp:20,rg:1,lava:1,wc:0xff5a1a,cl:0,pl:[['rock',.05]]},
+{n:'Archean',e:'Precambrian',a:4000,b:2500,t:'A warm, mostly ocean world with small proto-continents and hydrothermal vents. Stromatolites appear by ~3.5 Ba. Almost no free oxygen.',sky:0x0a3a5c,top:0x8a8466,sub:0x6a664e,sand:0x8a8466,sea:32,base:8,amp:14,wc:0x0a3a5c,cl:0,pl:[['mound',.03]],an:['stromatolite']},
+{n:'Proterozoic',e:'Precambrian',a:2500,b:539,t:'Oxygen rises (Great Oxidation ~2.4 Ba). “Snowball Earth” glaciations. Eukaryotes evolve; large Ediacaran organisms appear by ~575 Ma.',sky:0x0e5568,top:0x8c7d5a,sub:0x6e6246,sand:0x8c7d5a,sea:32,base:8,amp:14,wc:0x0e5568,cl:0,pl:[['mound',.03],['charnia',.05]],an:['stromatolite']},
+{n:'Cambrian',e:'Paleozoic',a:539,b:485,t:'Warm seas and the “Cambrian explosion”: most major animal body plans appear. Trilobites and the predator Anomalocaris.',sky:0x0d6d86,top:0xc9b78a,sub:0xa89a70,sand:0xc9b78a,sea:32,base:8,amp:14,wc:0x0d6d86,cl:0,pl:[['sponge',.12],['archaeo',.08],['algae',.12]],an:['trilobite','anomalocaris']},
+{n:'Devonian',e:'Paleozoic',a:419,b:359,t:'The “Age of Fishes”. First forests on land; limbed fishes like Tiktaalik. The Late Devonian extinction (~372 Ma) hit reef builders.',sky:0x127a8e,top:0xb7a778,sub:0x968a60,sand:0xb7a778,sea:30,base:10,amp:18,wc:0x127a8e,cl:0,pl:[['coral',.08],['stroma',.04],['crinoid',.06],['algae',.08],['sponge',.04]],an:['dunkleosteus','tiktaalik']},
+{n:'Carboniferous',e:'Paleozoic',a:359,b:299,t:'Warm, humid coal swamps of giant lycopsid trees, ferns and horsetails. Oxygen ~30% or more allowed huge insects.',sky:0x7a9a6a,top:0x4a6a35,sub:0x3e4a2c,sand:0x6a6a48,sea:18,base:17,amp:8,pl:[['lepido',.045],['sigil',.03],['calam',.035],['cord',.025],['sanford',.012],['walchia',.012],['tfern',.05],['fern',.2],['horse',.1]],an:['meganeura']},
+{n:'Triassic',e:'Mesozoic',a:252,b:201,t:'Hot, dry Pangaea after the Permian–Triassic extinction (~252 Ma). First dinosaurs and mammals; cycads and ferns.',sky:0xe0b48a,top:0xc9a36a,sub:0xb08a55,sand:0xd4b480,sea:12,base:14,amp:14,pl:[['araucaria',.025],['cycad',.04],['dicro',.04],['horse',.05],['fern',.08],['ginkgo',.015],['rock',.03]],an:['coelophysis','dragonfly']},
+{n:'Jurassic',e:'Mesozoic',a:201,b:145,t:'Warm and humid. Pangaea splits and the Atlantic begins to open. Conifer forests, giant sauropods, Stegosaurus, and early birds.',sky:0x9ec4d8,top:0x5a8a3a,sub:0x6a5a3a,sand:0xc9b88a,sea:14,base:14,amp:16,pl:[['araucaria',.045],['ginkgo',.02],['tfern',.05],['bennett',.03],['cycad',.04],['horse',.04],['fern',.2]],an:['stegosaurus','brachiosaurus','archaeopteryx','dragonfly']},
+{n:'Cretaceous',e:'Mesozoic',a:145,b:66,t:'A warm greenhouse world with the first widespread flowering plants, T. rex and Triceratops. It ends ~66 Ma with the Chicxulub impact and Deccan volcanism.',sky:0x8ab8e0,top:0x5f9a3a,sub:0x6a5a3a,sand:0xc9b88a,sea:16,base:14,amp:16,pl:[['redwood',.025],['magnolia',.02],['palm',.015],['ginkgo',.015],['cycad',.02],['tfern',.03],['fern',.12],['flower',.2]],an:['trex','triceratops','pteranodon','dragonfly']},
+{n:'Neogene',e:'Cenozoic',a:23,b:2.6,t:'A cooling, drying world of spreading grasslands on near-modern continents. Early hominins such as Australopithecus walk upright in Africa.',sky:0xa8cde8,top:0x7aa84a,sub:0x6a5a3a,sand:0xd4c28a,sea:14,base:14,amp:18,pl:[['tallgrass',.25],['grass',.35],['acacia',.025],['tree',.025],['palm',.01],['shrub',.05],['flower',.06]],an:['australopithecus','bird','butterfly']},
+{n:'Quaternary',e:'Cenozoic',a:2.6,b:0,t:'Ice ages. Mammoths and woolly rhinos roam cold steppe. Homo sapiens appears at least ~300,000 years ago; agriculture begins in the Holocene (~11,700 years ago).',sky:0xcfe0ee,top:0xf4f8ff,sub:0xd9e2ee,sand:0xe8e0c8,sea:12,base:14,amp:22,pl:[['spruce',.03],['birch',.01],['steppe',.35],['dshrub',.06],['rock',.02]],an:['mammoth','rhino','sapiens','bird']}
+].map(function(o){return Object.assign({},D,o)});
+/* Short scientific caveats shown with each era (what the blocks simplify or cannot show). */
+const NOTE={Hadean:'No rocks or fossils survive from most of this eon; the lava and cratered crust are an artistic reconstruction. Whether the early surface was mostly molten or had cool oceans is debated.',Archean:'Sea colour and sky here are artistic choices. Stromatolites are real fossils; the proto-continents are schematic.',Proterozoic:'This 2-billion-year span is shown as one scene. The frond-shaped forms stand in for Ediacaran fossils like Charnia (~575 Ma); what kind of organism they were is debated.',Cambrian:'Cup sponges stand in for archaeocyaths, the Cambrian reef builders. Reef-building corals appeared later, so none are shown.',Devonian:'The scene is all shallow sea. Early forests existed on land by this time but are not modelled.',Carboniferous:'Plant shapes are simplified from fossil reconstructions; leaf colours are guesses, and the real swamp forests were more varied. Walchia-type conifers mainly belong to the late Carboniferous and Sanfordiacaulis to the early Carboniferous.',Triassic:'Pangaea had large dry interiors; this single landscape is a simplification. Plant shapes and colours are reconstructions.',Jurassic:'Animals from the Late Jurassic (~155–150 Ma) are shown together for convenience.',Cretaceous:'This scene mixes animals from across ~79 million years. T. rex and Triceratops lived at the very end; Pteranodon lived roughly 20 million years earlier.',Neogene:'Spans ~20 million years; grasslands spread unevenly across it; Australopithecus appears only in the last few million.',Quaternary:'Mammoths, woolly rhinos and Homo sapiens overlapped in the Late Pleistocene. The ice-age landscape is stylised.'};
+NOTE.Quaternary+=' On the Earth-day clock (4.54 Ba squeezed into 24 hours), Homo sapiens appears in the last ~6 seconds.';
+const FLORA={Proterozoic:'Microbial mats (stromatolites) and Charnia-type fronds.',Archean:'Microbial mats and stromatolites only.',Cambrian:'Cup sponges (archaeocyath-like), vase sponges, algae.',Devonian:'Coral colonies, stromatoporoid domes, crinoids (sea lilies), sponges, algae.',Carboniferous:'Lepidodendron and Sigillaria (scale trees), Calamites (giant horsetail), Cordaites, Sanfordiacaulis, Walchia-type conifers, tree ferns, ferns, horsetails.',Triassic:'Araucarian conifers, cycads, Dicroidium seed ferns, horsetails, ferns, ginkgo relatives.',Jurassic:'Araucarian conifers, bennettitaleans, cycads, tree ferns, ginkgo relatives, horsetails, ferns.',Cretaceous:'Early flowering plants (magnolia-like trees, small herbs), redwood-type conifers, palms, cycads, tree ferns, ginkgo relatives.',Neogene:'Grasses, savanna and woodland trees, palms, shrubs.',Quaternary:'Steppe grasses, spruce, birch, tundra shrubs.'};
+P.forEach(function(p){p.note=NOTE[p.n]||'';p.flora=FLORA[p.n]||''});
+/* How each era closed (only well-supported statements). */
+const ENDS={Hadean:'The Hadean/Archean boundary (4.0 Ba) is a convention, not a single event.',Archean:'Oxygen began to build up soon after (the Great Oxidation, ~2.4 Ba).',Proterozoic:'Ended as complex animals spread in the Ediacaran and Cambrian.',Cambrian:'Followed by the Ordovician (not shown). Extinction events occurred near the end of the Cambrian.',Devonian:'The Late Devonian extinction (~372 Ma) hit marine life, especially reef builders.',Carboniferous:'The coal-swamp rainforests collapsed around 305 Ma as the climate dried.',Triassic:'The end-Triassic extinction (~201 Ma), linked to huge volcanic eruptions, cleared ecological space for dinosaurs.',Jurassic:'No major mass extinction marks its end; the continents kept drifting apart.',Cretaceous:'Ended ~66 Ma with the Chicxulub impact and Deccan volcanism; non-avian dinosaurs died out.',Neogene:'Ended as the Quaternary ice ages began (~2.6 Ma).',Quaternary:'Still ongoing. The Holocene began ~11,700 years ago; the Anthropocene is a proposed, not formally adopted, unit.'};
+P.forEach(function(p){p.end=ENDS[p.n]||''});
+/* ---------- NOISE ---------- */
+function hs(x,z,s){let n=(x*374761393+z*668265263+s*1442695041)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296}
+function vn(x,z,s){const ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz,u=fx*fx*(3-2*fx),w=fz*fz*(3-2*fz),a=hs(ix,iz,s),b=hs(ix+1,iz,s),c=hs(ix,iz+1,s),d=hs(ix+1,iz+1,s);return a+(b-a)*u+(c-a)*w+(a-b-c+d)*u*w}
+let Q=null,cur=-1;
+function H(x,z){let a=0,f=.02,s=.5,t=0;for(let i=0;i<4;i++){a+=vn(x*f,z*f,i)*s;t+=s;f*=2.1;s*=.5}a/=t;if(Q.rg)a=1-Math.abs(2*a-1);let h=Math.floor(Q.base+a*Q.amp);if(Q.sea<25){const r=Math.abs(vn(x*.012,z*.012,11)-.5);if(r<.022)h=Math.min(h,Q.sea-1)}return h}
+/* ---------- VOXEL MESHING ---------- */
+const FD=[[1,0,0,.86,[1,0,1,1,0,0,1,1,0,1,1,1]],[-1,0,0,.62,[0,0,0,0,0,1,0,1,1,0,1,0]],[0,1,0,1,[0,1,1,1,1,1,1,1,0,0,1,0]],[0,-1,0,.45,[0,0,0,1,0,0,1,0,1,0,0,1]],[0,0,1,.76,[0,0,1,1,0,1,1,1,1,0,1,1]],[0,0,-1,.56,[1,0,0,0,0,0,0,1,0,1,1,0]]];
+const AX=[[1,2],[0,2],[0,1]],UQ=[[0,0],[1,0],[1,1],[0,1]];
+function faces(list,has,ox,oy,oz,sm,shadow){const pos=[],col=[],idx=[],lat=[],uv=[],c=new T3.Color();let n=0;
+for(let q=0;q<list.length;q++){const e=list[q],x=e[0],y=e[1],z=e[2];c.set(e[3]);const hv=(((x*73856093)^(y*19349663)^(z*83492791))>>>0)%100/100*.14-.07;
+for(let k=0;k<6;k++){const d=FD[k];if(has(x+d[0],y+d[1],z+d[2]))continue;const s=d[3]+hv,fo=Math.floor(hs(x*7+k,z*5+y*3,41)*16)/16,fq=Math.floor(hs(z*3+k,x*5+y,43)*16)/16,f=(shadow&&(d[0]>0||d[1]>0||d[2]>0))?shadow(x,y,z):1,na=d[0]?0:d[1]?1:2,u=AX[na][0],v=AX[na][1],ao=[];
+for(let i=0;i<4;i++){const q=d[4],cc=[q[i*3],q[i*3+1],q[i*3+2]],su=cc[u]?1:-1,sv=cc[v]?1:-1,p=[x+d[0],y+d[1],z+d[2]],pu=p.slice(),pv=p.slice(),pc=p.slice();pu[u]+=su;pv[v]+=sv;pc[u]+=su;pc[v]+=sv;
+const a=has(pu[0],pu[1],pu[2])?1:0,b=has(pv[0],pv[1],pv[2])?1:0,cn=has(pc[0],pc[1],pc[2])?1:0;ao.push(a&&b?0:3-a-b-cn);const m=s*f*(.52+.16*ao[i]);lat.push(x+q[i*3],y+q[i*3+1],z+q[i*3+2]);pos.push(x-ox+q[i*3],y-oy+q[i*3+1],z-oz+q[i*3+2]);col.push(c.r*m,c.g*m,c.b*m);uv.push(UQ[i][0]+fo,UQ[i][1]+fq)}
+if(ao[0]+ao[2]>ao[1]+ao[3])idx.push(n,n+1,n+2,n,n+2,n+3);else idx.push(n+1,n+2,n+3,n+1,n+3,n);n+=4}}
+if(sm){const cache=new Map();for(let i=0;i<lat.length;i+=3){const lx=lat[i],ly=lat[i+1],lz=lat[i+2],key=(lx+200)+(ly+200)*512+(lz+200)*262144;let dp=cache.get(key);if(!dp){let sx=0,sy=0,sz=0,cn=0;for(let a=-1;a<=0;a++)for(let b=-1;b<=0;b++)for(let e=-1;e<=0;e++)if(has(lx+a,ly+b,lz+e)){sx+=a+.5;sy+=b+.5;sz+=e+.5;cn++}dp=cn?[sx/cn*.5,sy/cn*.5,sz/cn*.5]:[0,0,0];cache.set(key,dp)}pos[i]+=dp[0];pos[i+1]+=dp[1];pos[i+2]+=dp[2]}}
+const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(pos,3));g.setAttribute('color',new T3.Float32BufferAttribute(col,3));g.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));g.setIndex(idx);return g}
+const VT=(function(){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');for(let i=0;i<16;i++)for(let j=0;j<16;j++){const r=hs(i,j,12),v=r>.93?205:r<.07?255:232+Math.floor(hs(i,j,13)*20);g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(i,j,1,1)}const t=new T3.CanvasTexture(c);t.wrapS=t.wrapT=T3.RepeatWrapping;t.magFilter=T3.NearestFilter;t.minFilter=T3.NearestMipmapLinearFilter;return t})();
+const MAT=new T3.MeshBasicMaterial({vertexColors:true,map:VT});
+/* ---------- PLANTS ---------- */
+/* Helpers. ln = voxel line; dsc = filled disc (hf = share of cells left empty for a ragged edge); trunk = w x w column; frond = arching pinnate leaf. */
+function ln(pt,x0,y0,z0,x1,y1,z1,c){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0));for(let i=0;i<=n;i++){const t=n?i/n:0;pt(Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t),Math.round(z0+(z1-z0)*t),typeof c=='function'?c(i):c)}}
+function dsc(pt,x,y,z,r,c,hf){for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(a*a+b*b<=r*r+.5&&(!hf||hs(x+a,z+b,y+3)>hf))pt(x+a,y,z+b,typeof c=='function'?c(a,b):c)}
+function trunk(pt,x,y,z,ht,w,f){const o=-Math.floor((w-1)/2);for(let i=0;i<ht;i++)for(let a=0;a<w;a++)for(let b=0;b<w;b++)pt(x+o+a,y+i,z+o+b,f(i,a,b))}
+function frond(pt,x,y,z,a,len,rise,c1,c2,wide){const px=-Math.sin(a),pz=Math.cos(a);for(let t=1;t<=len;t++){const u=t/len,fy=y+Math.round(rise*(2*u-2.2*u*u)),fx=x+Math.round(Math.cos(a)*t),fz=z+Math.round(Math.sin(a)*t),c=t%2?c1:c2;pt(fx,fy,fz,c);if(t>=2)for(let s=1;s<=wide;s++){pt(fx+Math.round(px*s),fy-1,fz+Math.round(pz*s),c);pt(fx-Math.round(px*s),fy-1,fz-Math.round(pz*s),c)}}}
+/* Spawn-chance multiplier per plant type: ground cover and sea-floor life stay fairly dense, trees are thinned so forests have walkable gaps. */
+const LOW=new Set(['fern','grass','tallgrass','steppe','flower','horse','shrub','dshrub','sponge','algae','coral','archaeo','stroma','crinoid','charnia','mound','rock']);
+function dn(t){return LOW.has(t)?.7:.4}
+const MARINE=new Set(['coral','mound','sponge','algae','archaeo','stroma','crinoid','charnia']);
+/* Plant shapes follow published reconstructions loosely (Carboniferous forms after the classic Lepidodendron / Sigillaria / Calamites / Cordaites / Sanfordiacaulis / Walchia set). Leaf colour is a guess; fossils rarely keep it. */
+function stamp(pt,type,x,y,z,rr){let i,k,t,dx,dy,dz;const snow=Q.top==0xf4f8ff;switch(type){
+case'lepido':{const ht=15+Math.floor(rr(1)*6),bark=function(i,a,b){return(i+a+b*2)%3==0?0x3a3328:(i%2?0x6b5d4a:0x5e5140)};trunk(pt,x,y,z,ht,2,bark);trunk(pt,x,y,z,2,3,bark);
+for(k=0;k<4;k++){const a=k*1.57+.4+rr(2)*.5;ln(pt,x,y,z,x+Math.round(Math.cos(a)*5),y,z+Math.round(Math.sin(a)*5),0x4a4030)}
+const T=y+ht;for(k=0;k<2;k++){const a=rr(2+k)*6.28+k*3.14,bx=x+Math.round(Math.cos(a)*3),bz=z+Math.round(Math.sin(a)*3),yy=T+3;ln(pt,x,T-1,z,bx,yy,bz,0x5e5140);
+for(let s=-1;s<=1;s+=2){const a2=a+s*.9,ex=bx+Math.round(Math.cos(a2)*3),ez=bz+Math.round(Math.sin(a2)*3),ey=yy+3;ln(pt,bx,yy,bz,ex,ey,ez,0x5e5140);
+for(t=0;t<7;t++){const b2=t*.9;ln(pt,ex,ey,ez,ex+Math.round(Math.cos(b2)*3),ey+(t%2?2:1),ez+Math.round(Math.sin(b2)*3),t%2?0x4f8a38:0x5fa044)}pt(ex,ey+1,ez,0x8a6a3a);pt(ex,ey+2,ez,0x8a6a3a)}}break}
+case'sigil':{const ht=12+Math.floor(rr(1)*6),fk=rr(2)<.5,rib=function(i,a,b){return(a+b)%2==0?0x5a5040:0x6e6350};trunk(pt,x,y,z,ht,2,rib);trunk(pt,x,y,z,2,3,rib);const T=y+ht;
+const tuft=function(tx,ty,tz){for(let s=0;s<10;s++){const a=s*.628+hs(tx,tz,s)*.4,c=Math.cos(a),sn=Math.sin(a);ln(pt,tx,ty,tz,tx+Math.round(c*2),ty+2,tz+Math.round(sn*2),0x4f8a38);ln(pt,tx+Math.round(c*2),ty+2,tz+Math.round(sn*2),tx+Math.round(c*4),ty,tz+Math.round(sn*4),s%2?0x5fa044:0x4f8a38)}};
+if(fk){const a=rr(3)*6.28;[1,-1].forEach(function(s){const ex=x+Math.round(Math.cos(a)*3*s),ez=z+Math.round(Math.sin(a)*3*s);ln(pt,x,T-1,z,ex,T+3,ez,0x5e5140);tuft(ex,T+3,ez)})}else{pt(x,T,z,0x5e5140);tuft(x,T+1,z)}break}
+case'calam':{const ht=11+Math.floor(rr(1)*6);for(i=0;i<ht;i++)pt(x,y+i,z,i%3==0?0x56683a:0x7b8f52);
+for(k=0,i=4;i<ht;i+=2,k++){const r=Math.max(1,Math.round(4-(i-4)*3.2/(ht-4)));for(t=0;t<8;t++){const a=t*.785+k*.4,ex=x+Math.round(Math.cos(a)*r),ez=z+Math.round(Math.sin(a)*r);ln(pt,x,y+i,z,ex,y+i-(r>2?1:0),ez,k%2?0x4f8a3a:0x5da043);pt(ex,y+i-1-(r>1?1:0),ez,0x3f7a32)}}pt(x,y+ht,z,0x5da043);pt(x,y+ht+1,z,0x5da043);break}
+case'cord':{const ht=11+Math.floor(rr(1)*6);trunk(pt,x,y,z,ht,ht>14?2:1,function(i){return i%2?0x6a5a48:0x5a4a3a});const T=y+ht;
+[[2,1],[-2,1],[1,-2],[-1,2],[0,0]].forEach(function(d,j){ln(pt,x,T-1,z,x+d[0],T+1+(j==4?1:0),z+d[1],0x5a4a3a)});
+for(t=0;t<46;t++){const a=hs(x,z,t)*6.28,b=hs(x,z,t+60),r=2+b*3.2;ln(pt,x+Math.round(Math.cos(a)),T+1,z+Math.round(Math.sin(a)),x+Math.round(Math.cos(a)*r),T+1+Math.round((1-b)*3),z+Math.round(Math.sin(a)*r),t%2?0x4c8a40:0x5b9a4a)}break}
+case'sanford':{const ht=5+Math.floor(rr(1)*3);trunk(pt,x,y,z,ht,2,function(i,a){return(i+a)%2?0x6a5a48:0x5a4a3a});const T=y+ht;
+for(let L=0;L<2;L++)for(t=0;t<40;t++){const a=t*.157+L*.08,len=7+L*2+Math.floor(hs(x,z,t)*2);ln(pt,x,T+2-L,z,x+Math.round(Math.cos(a)*len),T+2-L-Math.round(len*.35),z+Math.round(Math.sin(a)*len),(t+L)%2?0x4f8a3a:0x5f9a46)}
+dsc(pt,x,T+2,z,4,0x4f8a3a);dsc(pt,x,T+1,z,6,0x5f9a46,.3);break}
+case'walchia':{const ht=11+Math.floor(rr(1)*6);for(i=0;i<ht;i++)pt(x,y+i,z,i<3?0x4a3a2a:0x5a4733);
+for(k=3;k<ht;k+=2){const L=Math.max(1,Math.round((ht-k)*.34+.5));for(t=0;t<5;t++){const a=t*1.257+k*.9,ex=x+Math.round(Math.cos(a)*L),ez=z+Math.round(Math.sin(a)*L),ey=y+k-Math.round(L*.4);ln(pt,x,y+k,z,ex,ey,ez,0x4a3a2a);pt(ex,ey-1,ez,0x2f6a3a);pt(ex+1,ey,ez,0x2a5e34);pt(ex-1,ey,ez,0x2a5e34);pt(ex,ey,ez+1,0x356e40);pt(ex,ey,ez-1,0x356e40);if(L>2)pt(Math.round(x+(ex-x)*.5),y+k-1,Math.round(z+(ez-z)*.5),0x2f6a3a)}}
+pt(x,y+ht,z,0x356e40);pt(x,y+ht+1,z,0x356e40);break}
+case'tfern':{const ht=5+Math.floor(rr(1)*5);for(i=0;i<ht;i++)pt(x,y+i,z,i%2?0x5a4630:0x6b5238);for(k=0;k<8;k++){const a=k*.785,px=-Math.sin(a),pz=Math.cos(a);for(t=1;t<=5;t++){const fx=x+Math.round(Math.cos(a)*t),fz=z+Math.round(Math.sin(a)*t),fy=y+ht+[0,1,1,0,-1][t-1],c=t%2?0x3f8a3a:0x4a9a42;pt(fx,fy,fz,c);if(t>=2){pt(fx+Math.round(px),fy-1,fz+Math.round(pz),c);pt(fx-Math.round(px),fy-1,fz-Math.round(pz),c)}}}pt(x,y+ht,z,0x4a9a42);break}
+case'fern':{pt(x,y,z,0x5a7a30);pt(x,y+1,z,0x5a7a30);for(k=0;k<8;k++){const a=k*.785+rr(2),px=-Math.sin(a),pz=Math.cos(a);for(t=1;t<=5;t++){const fx=x+Math.round(Math.cos(a)*t),fz=z+Math.round(Math.sin(a)*t),fy=y+1+[1,2,3,2,1][t-1],c=t%2?0x3f8a3a:0x4a9a42;pt(fx,fy,fz,c);if(t>=2&&t<=4){pt(fx+Math.round(px),fy-1,fz+Math.round(pz),c);pt(fx-Math.round(px),fy-1,fz-Math.round(pz),c)}}}break}
+case'horse':{const ht=5+Math.floor(rr(1)*5);for(i=0;i<ht;i++){const nd=i%3==2;pt(x,y+i,z,nd?0x5a6e38:0x86a455);if(nd&&i>2)[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){pt(x+d[0],y+i,z+d[1],0x6f9444);if(i>5)pt(x+d[0]*2,y+i-1,z+d[1]*2,0x6f9444)})}pt(x,y+ht,z,0x8a7a4a);break}
+case'dicro':{const ht=4+Math.floor(rr(1)*4);trunk(pt,x,y,z,ht,1,function(i){return i%2?0x6b5a40:0x5a4a33});
+for(k=0;k<6;k++){const a=k*1.047+rr(2),c1=Math.cos(a),s1=Math.sin(a),mx=x+Math.round(c1*3),mz=z+Math.round(s1*3);ln(pt,x,y+ht,z,mx,y+ht+2,mz,0x6a8a3a);
+for(let sd=-1;sd<=1;sd+=2){const b=a+sd*.55,ex=mx+Math.round(Math.cos(b)*4),ez=mz+Math.round(Math.sin(b)*4);ln(pt,mx,y+ht+2,mz,ex,y+ht+1,ez,sd>0?0x7aa844:0x6f9c3e);pt(ex,y+ht,ez,0x7aa844)}}break}
+case'cycad':case'bennett':{const be=type=='bennett',ht=be?3:4+Math.floor(rr(1)*3),w=be?3:2;trunk(pt,x,y,z,ht,w,function(i,a,b){return(i+a+b)%2?0x6b5a40:0x4e402c});
+if(be){pt(x,y+ht,z,0xc87a3a);pt(x+1,y+ht,z,0x9a5a2a)}const T=y+ht,n=be?9:11;for(k=0;k<n;k++)frond(pt,x,T,z,k*6.283/n+rr(2)*.3,be?4:5,be?3:4,0x2f7a3a,0x3a8a42,1);
+pt(x,T,z,0x2f7a3a);pt(x,T+1,z,be?0xc87a3a:0x3a8a42);break}
+case'ginkgo':{const ht=6+Math.floor(rr(1)*4);for(i=0;i<ht;i++)pt(x,y+i,z,0x6b5a45);for(k=0;k<4;k++){const rad=Math.max(1,3-Math.abs(k-1));for(dx=-rad;dx<=rad;dx++)for(dz=-rad;dz<=rad;dz++)if(dx*dx+dz*dz<=rad*rad+1&&hs(x+dx,z+dz+k*9,4)>.15)pt(x+dx,y+ht-2+k,z+dz,(dx+dz+k)%2?0x8fb23a:0x7aa032)}break}
+case'araucaria':{const ht=15+Math.floor(rr(1)*7);trunk(pt,x,y,z,ht,2,function(i){return i%3==0?0x5a4a3c:0x6e5e4e});trunk(pt,x,y,z,2,3,function(){return 0x5a4a3c});
+for(k=Math.round(ht*.55);k<ht;k+=2){const L=Math.max(2,Math.round(5-(k-ht*.55)*.28));for(t=0;t<6;t++){const a=t*1.047+k*.7,ex=x+Math.round(Math.cos(a)*L),ez=z+Math.round(Math.sin(a)*L);ln(pt,x,y+k,z,ex,y+k+1,ez,0x5a4a3c);ln(pt,x,y+k+1,z,ex,y+k+2,ez,t%2?0x2f6a3a:0x3a7a42);pt(ex,y+k+3,ez,0x356e40)}}
+dsc(pt,x,y+ht,z,1,0x356e40);pt(x,y+ht+1,z,0x3a7a42);break}
+case'redwood':{const ht=22+Math.floor(rr(1)*7);trunk(pt,x,y,z,ht,3,function(i,a,b){return(i+a*2+b)%3==0?0x6a3a28:0x7d4630});trunk(pt,x,y,z,3,5,function(i,a,b){return(a+b)%2?0x6a3a28:0x7d4630});
+for(k=Math.round(ht*.4);k<ht;k+=2){const r=Math.max(1,Math.round((ht-k)*.2));dsc(pt,x,y+k,z,r,function(a,b){return(a+b+k)%2?0x2f6a3a:0x3a7a42},.3)}pt(x,y+ht,z,0x3a7a42);pt(x,y+ht+1,z,0x3a7a42);break}
+case'magnolia':{const ht=4+Math.floor(rr(1)*3);trunk(pt,x,y,z,ht,2,function(){return 0x6a5a4a});const T=y+ht;
+[[2,2],[-2,2],[2,-2],[-2,-2]].forEach(function(d,j){const ex=x+d[0]*2,ez=z+d[1]*2;ln(pt,x,T-1,z,ex,T+2,ez,0x6a5a4a);
+for(dx=-2;dx<=2;dx++)for(dz=-2;dz<=2;dz++){const m=Math.abs(dx)+Math.abs(dz);if(m<=3&&hs(ex+dx,ez+dz,j+9)>.15)pt(ex+dx,T+2+(m>2?-1:0),ez+dz,(dx+dz+9)%2?0x4f8a38:0x5f9a44)}
+if(hs(ex,ez,j+4)>.3){pt(ex,T+4,ez,0xf3d6dc);[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(q){pt(ex+q[0],T+3,ez+q[1],0xf6e9d8)})}});break}
+case'palm':{const ht=7+Math.floor(rr(1)*5);for(i=0;i<ht;i++)pt(x,y+i,z,i%2?0x7a6648:0x6a5a3e);for(k=0;k<9;k++)frond(pt,x,y+ht,z,k*.698+rr(2)*.3,6,3,0x3f8a3a,0x4a9a42,1);pt(x,y+ht,z,0x4a9a42);pt(x,y+ht+1,z,0x4a9a42);pt(x+1,y+ht-1,z,0xb08a40);break}
+case'acacia':{const ht=5+Math.floor(rr(1)*3);trunk(pt,x,y,z,ht,2,function(i){return i%2?0x6a5240:0x5a4434});const T=y+ht;
+[[0,0],[2,1],[-2,-1],[1,-2],[-1,2]].forEach(function(d,j){const ex=x+d[0]*2,ez=z+d[1]*2;if(j)ln(pt,x,T-1,z,ex,T+1,ez,0x5a4434);dsc(pt,ex,T+2+(j?0:1),ez,j?3:4,function(a,b){return(a+b)&1?0x7a9a3a:0x6a8a32},.15)});break}
+case'tree':{const ht=5+Math.floor(rr(1)*4);for(i=0;i<ht;i++)pt(x,y+i,z,i<2?0x5a4228:0x6b5030);pt(x+1,y,z,0x5a4228);pt(x-1,y,z,0x5a4228);for(dx=-4;dx<=4;dx++)for(dy=-2;dy<=3;dy++)for(dz=-4;dz<=4;dz++)if(dx*dx+dy*dy*1.8+dz*dz<=14&&hs(x+dx,z+dz+dy*7,9)>.12)pt(x+dx,y+ht+dy,z+dz,[0x5f8a3a,0x4f7a32,0x6f9a44][(dx+dz+dy+9)%3]);break}
+case'birch':{const ht=7+Math.floor(rr(1)*4);for(i=0;i<ht;i++)pt(x,y+i,z,hs(x,i,3)>.6?0x2a2a2a:0xe8e4da);const T=y+ht;for(dx=-2;dx<=2;dx++)for(dy=-1;dy<=2;dy++)for(dz=-2;dz<=2;dz++)if(dx*dx+dy*dy*2+dz*dz<=6&&hs(x+dx,z+dz+dy*5,2)>.2)pt(x+dx,T+dy,z+dz,[0x9aae4a,0x8a9e42,0xb0b858][(dx+dz+dy+9)%3]);break}
+case'spruce':{const ht=10+Math.floor(rr(1)*6);for(i=0;i<ht;i++)pt(x,y+i,z,0x4a3322);for(k=2;k<=ht;k++){const r=Math.max(0,Math.round((ht-k)*.28)+(k%2?0:1)-(k>ht-3?1:0));if(r<1){pt(x,y+k,z,0x1f4a30);continue}
+for(t=0;t<8;t++){const a=t*.785+k*.5,ex=x+Math.round(Math.cos(a)*r),ez=z+Math.round(Math.sin(a)*r);ln(pt,x,y+k,z,ex,y+k-1,ez,(k+t)%2?0x1f4a30:0x2a5a3a);if(snow&&k%3==0)pt(ex,y+k,ez,0xe6f0f0)}}break}
+case'shrub':{const c=[0x5a8a3a,0x6a9a44,0x4a7a32];for(dx=-1;dx<=1;dx++)for(dz=-1;dz<=1;dz++){const hh=1+(dx||dz?0:2)+Math.floor(hs(x+dx,z+dz,7)*2);for(i=0;i<hh;i++)pt(x+dx,y+i,z+dz,i==0?0x5a4a30:c[(dx+dz+i+9)%3])}break}
+case'dshrub':for(k=0;k<5;k++){const a=k*1.257,ex=x+Math.round(Math.cos(a)*2),ez=z+Math.round(Math.sin(a)*2);ln(pt,x,y,z,ex,y+2+(k%2),ez,0x6a5238);pt(ex,y+3+(k%2),ez,0xb09a3a)}break;
+case'flower':{const c=(Q.n=='Cretaceous'?[0xf4ecd8,0xf3d6dc,0xf0e08a]:[0xff7aa8,0xfff070,0xffffff,0xff9a40,0xb58cff])[Math.floor(rr(1)*(Q.n=='Cretaceous'?3:5))],hh=2+Math.floor(rr(2)*2);for(i=0;i<hh;i++)pt(x,y+i,z,0x3f8a3a);pt(x+1,y+1,z,0x4f9a40);pt(x,y+hh,z,0xf2c14e);[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){pt(x+d[0],y+hh,z+d[1],c)});break}
+case'grass':for(k=0;k<4;k++){const gx=x+(k%2),gz=z+(k>>1),gh=1+Math.floor(hs(gx,gz,31)*3);for(i=0;i<gh;i++)pt(gx,y+i,gz,i==gh-1?0xc4cf6a:0xa8b85a)}break;
+case'tallgrass':for(k=0;k<6;k++){const a=k*1.047+rr(2),r=k?1:0,gx=x+Math.round(Math.cos(a)*r),gz=z+Math.round(Math.sin(a)*r),gh=3+Math.floor(hs(gx,gz,32)*3);for(i=0;i<gh;i++)pt(gx+(i>gh-3?Math.round(Math.cos(a)):0),y+i,gz+(i>gh-3?Math.round(Math.sin(a)):0),i>=gh-1?0xcfc070:0x9aae52)}break;
+case'steppe':for(k=0;k<5;k++){const a=k*1.257+rr(2),gx=x+Math.round(Math.cos(a)*(k?1:0)),gz=z+Math.round(Math.sin(a)*(k?1:0)),gh=2+Math.floor(hs(gx,gz,31)*3);for(i=0;i<gh;i++)pt(gx,y+i,gz,i>=gh-1?0xd8c68a:0xb8a468)}break;
+case'sponge':{const c=[0xe8c060,0xd88a4a,0xc86a8a][Math.floor(rr(1)*3)],hh=3+Math.floor(rr(2)*3);for(i=0;i<hh;i++){const rd=i==0?1:2;for(dx=-rd;dx<=rd;dx++)for(dz=-rd;dz<=rd;dz++){const d2=dx*dx+dz*dz;if(d2<=rd*rd+1&&(i==0||d2>=rd*rd-2))pt(x+dx,y+i,z+dz,i==hh-1?sh(c,1.15):c)}}break}
+case'archaeo':[[0,0],[3,1],[-1,3]].forEach(function(o,j){const hh=3+Math.floor(hs(x+o[0],z+o[1],j+40)*3);for(let i=0;i<hh;i++){const rd=i<2?1:2;for(let a=-rd;a<=rd;a++)for(let b=-rd;b<=rd;b++){const d2=a*a+b*b;if(d2>=rd*rd-1&&d2<=rd*rd+1&&hs(x+o[0]+a,z+o[1]+b,i)>.12)pt(x+o[0]+a,y+i,z+o[1]+b,(i+j)%2?0xd8c8a0:0xc8b88a)}}});break;
+case'algae':for(k=0;k<3;k++){const bx=x+k-1,hh=4+Math.floor(hs(bx,z,k+70)*6);for(i=0;i<hh;i++)pt(bx+Math.round(Math.sin(i*.8+k)),y+i,z,i%2?0x3f8a4a:0x5a9a3a)}break;
+case'coral':{const c=[0xe0607a,0xe89a4a,0x9a6ae0,0xf2d06b][Math.floor(rr(1)*4)];for(k=0;k<5;k++){const a=k*1.257,L=3+Math.floor(hs(x,z,k+60)*3);ln(pt,x,y,z,x+Math.round(Math.cos(a)*(L-1)),y+L,z+Math.round(Math.sin(a)*(L-1)),c)}break}
+case'stroma':{const rd=3+Math.floor(rr(1)*3);for(i=0;i<=rd-1;i++){const w=Math.floor(Math.sqrt(rd*rd-i*i*2.2+1));for(dx=-w;dx<=w;dx++)for(dz=-w;dz<=w;dz++)if(dx*dx+dz*dz<=w*w+1)pt(x+dx,y+i,z+dz,i%2?0xb8a070:0xa08a5c)}break}
+case'crinoid':{const ht=4+Math.floor(rr(1)*3),c=[0xd86a7a,0xe8b050,0xb890d8][Math.floor(rr(2)*3)];for(i=0;i<ht;i++)pt(x,y+i,z,0xbfae88);for(k=0;k<7;k++){const a=k*.897;ln(pt,x,y+ht,z,x+Math.round(Math.cos(a)*2),y+ht+2,z+Math.round(Math.sin(a)*2),c);pt(x+Math.round(Math.cos(a)*3),y+ht+1,z+Math.round(Math.sin(a)*3),c)}pt(x,y+ht+1,z,c);break}
+case'charnia':{const hh=4+Math.floor(rr(1)*4),a=rr(2)*3.14,cx=Math.cos(a),cz=Math.sin(a);pt(x,y,z,0x8a6a5a);pt(x,y+1,z,0x8a6a5a);for(i=2;i<=hh;i++){const w=i<hh-1?(i<hh-3?1:2):1;for(let s=-w;s<=w;s++)pt(x+Math.round(cx*s),y+i,z+Math.round(cz*s),(i+s+9)%2?0xa8806a:0x946e58)}break}
+case'mound':{const rd=2+Math.floor(rr(1)*3);for(i=0;i<=rd;i++){const w=Math.floor(Math.sqrt(rd*rd-i*i+1));for(dx=-w;dx<=w;dx++)for(dz=-w;dz<=w;dz++)if(dx*dx+dz*dz<=w*w+1)pt(x+dx,y+i,z+dz,i%2?0x9aa886:0x7a8a6a)}break}
+case'rock':{const rd=1+Math.floor(rr(1)*3);for(dx=-rd;dx<=rd;dx++)for(dy=0;dy<=rd;dy++)for(dz=-rd;dz<=rd;dz++)if(dx*dx+dy*dy*2+dz*dz<=rd*rd+1)pt(x+dx,y+dy,z+dz,0x6f6a66);break}}}
+const CS=16,HT=72,S=20;
+function sh(c,k){return(Math.min(255,(c>>16&255)*k)<<16)|(Math.min(255,(c>>8&255)*k)<<8)|Math.min(255,(c&255)*k)}
+function tcol(x,y,z,h){const d=h-y,w=h<=Q.sea+1,pn=.88+.24*vn(x*.06,z*.06,3);let c;if(d==0){c=w?Q.sand:Q.top;if(!w&&!Q.lava&&Q.sea<25&&h>=Q.base+Q.amp*.88)c=Q.top==0xf4f8ff?0xf4f8ff:sh(0x86827c,pn);else c=sh(c,pn)}else if(d<4)c=w?Q.sand:Q.sub;else c=(y>>2)%2?0x7b7b7f:0x6a6a70;if(Q.lava&&d<2&&vn(x*.12,z*.12,5)>.68)c=0xff6a1a;return c}
+function chunk(cx,cz){const A=new Int32Array(S*HT*S),x0=cx*CS,z0=cz*CS,ix=function(x,y,z){return(y*S+z)*S+x},HM=new Int16Array(S*S),SM=new Int8Array(S*S).fill(-1);
+for(let lz=0;lz<S;lz++)for(let lx=0;lx<S;lx++){const wx=x0-2+lx,wz=z0-2+lz,h=H(wx,wz);HM[lz*S+lx]=h;for(let y=0;y<=h&&y<HT;y++)A[ix(lx,y,lz)]=tcol(wx,y,wz,h)+1}
+let by=-1;/* by = base y of the plant being stamped: blocks at base level are extended down to the terrain so nothing floats on slopes */const pt=function(wx,wy,wz,c){const x=wx-x0+2,z=wz-z0+2;if(x<0||z<0||x>=S||z>=S||wy<0||wy>=HT)return;A[ix(x,wy,z)]=c+1;if(wy<=by){for(let yy=Math.max(HM[z*S+x]+1,wy-6);yy<wy;yy++){const q=ix(x,yy,z);if(!A[q])A[q]=c+1}}};
+for(let a=Math.floor((x0-8)/5);a<=Math.floor((x0+CS+8)/5);a++)for(let b=Math.floor((z0-8)/5);b<=Math.floor((z0+CS+8)/5);b++)Q.pl.forEach(function(p,i){
+if(hs(a,b,i+1)<p[1]*dn(p[0])){const px=a*5+Math.floor(hs(a,b,i+20)*5),pz=b*5+Math.floor(hs(a,b,i+40)*5),h=H(px,pz),mar=MARINE.has(p[0]);if(mar?h<Q.sea:h>Q.sea){by=h+1;stamp(pt,p[0],px,h+1,pz,function(k){return hs(px,pz,k+50)});by=-1}}});
+const list=[];for(let y=0;y<HT;y++)for(let z=2;z<=CS+1;z++)for(let x=2;x<=CS+1;x++){const v=A[ix(x,y,z)];if(v)list.push([x,y,z,v-1])}
+return faces(list,function(x,y,z){return y<0?true:(y>=HT||x<0||z<0||x>=S||z>=S)?false:A[ix(x,y,z)]!=0},2,0,2,1,function(x,y,z){const q=z*S+x,hh=HM[q];if(y<hh-1)return 1;if(SM[q]<0){let d=0;const wx=x0-2+x+.5,wz=z0-2+z+.5;for(let t=1;t<=14;t++){const tt=t*1.3;if(H(Math.floor(wx+.55*tt),Math.floor(wz+.35*tt))+1>hh+1+.8*tt-.2){d=1;break}}SM[q]=d}return SM[q]?.62:1})}
+/* ---------- CREATURES (voxel models) ---------- */
+const Vx=function(){return new Map()},KY=function(x,y,z){return(x+128)+(y+128)*256+(z+128)*65536};
+function put(v,x,y,z,c){x=Math.round(x);y=Math.round(y);z=Math.round(z);v.set(KY(x,y,z),[x,y,z,c])}
+function box(v,x,y,z,w,h,d,c){x=Math.round(x);y=Math.round(y);z=Math.round(z);w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));d=Math.max(1,Math.round(d));for(let i=0;i<w;i++)for(let j=0;j<h;j++)for(let k=0;k<d;k++)put(v,x+i,y+j,z+k,c)}
+function ell(v,cx,cy,cz,rx,ry,rz,c,c2){rx=Math.max(1,Math.round(rx));ry=Math.max(1,Math.round(ry));rz=Math.max(1,Math.round(rz));for(let x=-rx;x<=rx;x++)for(let y=-ry;y<=ry;y++)for(let z=-rz;z<=rz;z++)if(x*x/(rx*rx+.4)+y*y/(ry*ry+.4)+z*z/(rz*rz+.4)<=1)put(v,cx+x,cy+y,cz+z,c2&&y<-ry*.3?c2:c)}
+/* ---------- CREATURES (voxel models) ----------
+   Models are built in model space (z = forward, y = up). Each part has a pivot p used by the animator:
+   b = body, h = head (nods), t = tail (sways), l = leg/arm (swings), w = wing/fin (flaps).
+   Helpers: blob/ellf = spheres/ellipsoids with fractional radii, tube = tapered swept tube, eb = ellipsoid chain, lg = leg. */
+function ellf(v,cx,cy,cz,rx,ry,rz,c,c2){const X=Math.ceil(rx),Y=Math.ceil(ry),Z=Math.ceil(rz);for(let x=-X;x<=X;x++)for(let y=-Y;y<=Y;y++)for(let z=-Z;z<=Z;z++)if(x*x/(rx*rx)+y*y/(ry*ry)+z*z/(rz*rz)<=1.05)put(v,cx+x,cy+y,cz+z,c2&&y<-ry*.3?c2:c)}
+function tube(v,P,R,c,c2){let tot=0;const L=[];for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2]);L.push(d);tot+=d}let acc=0;
+for(let i=1;i<P.length;i++){const n=Math.max(1,Math.ceil(L[i-1]*1.6));for(let s=0;s<=n;s++){const t=s/n,r=R[0]+(R[1]-R[0])*((acc+L[i-1]*t)/tot);ellf(v,P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t,P[i-1][2]+(P[i][2]-P[i-1][2])*t,Math.max(.5,r),Math.max(.5,r),Math.max(.5,r),c,c2)}acc+=L[i-1]}}
+function eb(v,a,b,rx,ry,rz,c,c2){const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])));for(let i=0;i<=n;i++){const t=i/n;ellf(v,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,rx,ry,rz,c,c2)}}
+function lg(x,top,z,t,kz,toe,c,cl){const v=Vx();tube(v,[[x,top,z],[x,top*.5,z+kz],[x,Math.max(2,top*.18),z+kz*.2],[x,1,z]],[t,t*.55],c);ellf(v,x,0,z+toe*.4,t*.9,.9,toe,sh(c,.8));for(let k=-1;k<=1;k++)put(v,x+k*Math.max(1,Math.round(t*.5)),0,z+toe+1,cl);return v}
+const EYE=0x111111,BONE=0xe8dfc8,CLAW=0x2a2218;
+function legs(ps,list){list.forEach(function(a,i){ps.push({v:a[0],t:'l',p:[a[1],a[2],a[3]],ph:a[4]})})}
+function thero(o){/* two-legged theropod: o = body/neck/head/tail dimensions and colours */
+const c=o.c,c2=o.c2,B=Vx(),Hd=Vx(),Tl=Vx(),ps=[],hy=o.hip;
+eb(B,[0,hy,-o.bl],[0,hy+1,o.bl],o.bw,o.bh,o.bz,c,c2);tube(B,o.neck,o.nr,c);const n=o.neck[o.neck.length-1],hz=n[2]+o.hd[2]*.55,hyy=n[1]+.8;
+ellf(Hd,0,hyy,hz,o.hd[0],o.hd[1],o.hd[2],c);ellf(Hd,0,hyy-.4,hz+o.hd[2]*.8,o.hd[0]*.7,o.hd[1]*.7,o.hd[2]*.8,c);ellf(Hd,0,hyy-o.hd[1]*.75,hz+o.hd[2]*.2,o.hd[0]*.7,Math.max(.6,o.hd[1]*.35),o.hd[2]*.95,c2);
+for(let z=Math.round(hz-o.hd[2]*.2);z<=Math.round(hz+o.hd[2]*1.3);z++)[-1,1].forEach(function(s){put(Hd,s*Math.round(o.hd[0]*.7),Math.round(hyy-o.hd[1]*.55),z,BONE)});
+[-1,1].forEach(function(s){put(Hd,s*Math.ceil(o.hd[0]),Math.round(hyy+o.hd[1]*.3),Math.round(hz-o.hd[2]*.15),EYE);put(Hd,s*Math.ceil(o.hd[0]),Math.round(hyy+o.hd[1]*.3)+1,Math.round(hz-o.hd[2]*.15),sh(c,.6));
+tube(B,o.arm.map(function(q){return[s*q[0],q[1],q[2]]}),[o.arm[0][3],.5],c);const e=o.arm[o.arm.length-1];put(B,s*e[0],e[1]-1,e[2]+1,BONE);put(B,s*e[0]+s,e[1]-1,e[2]+1,BONE)});
+tube(Tl,o.tail,[o.tr,.6],c,c2);
+legs(ps,[-1,1].map(function(s,i){return[lg(s*o.bw*.95,hy,0,o.lt,o.lt*.9,o.lt*1.3,c,CLAW),s*o.bw*.95,hy,0,i*Math.PI]}));
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Hd,t:'h',p:[0,n[1]-2,n[2]-2]},{v:Tl,t:'t',p:[0,o.tail[0][1],o.tail[0][2]]});return ps}
+function mTrex(){return thero({c:0x6b5a3a,c2:0xc4b088,hip:16,bl:5,bw:4.6,bh:5.5,bz:7,neck:[[0,19,6],[0,23,9],[0,25,12]],nr:[3.6,2.8],hd:[3.2,3,5],arm:[[5,16,6,1],[5.5,14,8],[5.5,13,9]],tail:[[0,17,-6],[0,16,-14],[0,14,-24],[0,12,-30]],tr:4,lt:3.4})}
+function mCoel(){return thero({c:0x9a7a50,c2:0xe0d0a8,hip:10,bl:3,bw:2.2,bh:2.4,bz:4,neck:[[0,11,4],[0,14,6],[0,16,8],[0,17,10]],nr:[1.6,1.1],hd:[1.2,1.2,2.2],arm:[[2.4,9,4,.7],[2.6,8,6],[2.6,9,8]],tail:[[0,10.5,-4],[0,10,-12],[0,9,-22]],tr:1.8,lt:1.6})}
+function mStego(){const c=0x6a7a4a,c2=0xb0a878,B=Vx(),Hd=Vx(),Tl=Vx(),ps=[];
+eb(B,[0,11,-7],[0,11,-1],4.5,5.5,5,c,c2);eb(B,[0,10,0],[0,8,7],4,4.5,4.5,c,c2);tube(B,[[0,9,9],[0,7,12],[0,5.5,14]],[2.6,1.8],c);
+ellf(Hd,0,5,16.5,1.8,1.7,3,c);ellf(Hd,0,4.5,19,1.1,1.1,1.5,c2);[-1,1].forEach(function(s){put(Hd,s*2,5.8,16.5,EYE)});
+const top=function(z){let m=0;for(let y=0;y<30;y++)if(B.has(KY(0,y,z)))m=y;return m};
+for(let i=0;i<9;i++){const z=-9+i*2.4,zr=Math.round(z),hgt=4+Math.round(5*Math.sin((i+1)/10*Math.PI)),sx=i%2?1:-1;for(let j=0;j<hgt;j++)for(let dz=-2;dz<=2;dz++){if(Math.abs(dz)>Math.min(2,Math.round((hgt-j)*.7)))continue;for(let dx=0;dx<2;dx++)put(B,sx+dx*(sx>0?1:-1)*0,top(zr)+j,zr+dz,(j>=hgt-2||Math.abs(dz)==2)?0xd88a4a:0xb5603a)}}
+tube(Tl,[[0,11,-8],[0,11,-16],[0,10,-24],[0,9,-30]],[3.5,.8],c,c2);
+[-1,1].forEach(function(s){[0,1].forEach(function(k){for(let j=0;j<5;j++)put(Tl,s*Math.round(1.5+j*.4),10+j,-23-k*3-Math.round(j*.5),BONE)})});
+legs(ps,[[lg(-3.8,6,7,2.2,0,2.2,c,CLAW),-3.8,6,7,0],[lg(3.8,6,7,2.2,0,2.2,c,CLAW),3.8,6,7,Math.PI],[lg(-4,10,-4,2.8,2,3,c,CLAW),-4,10,-4,Math.PI],[lg(4,10,-4,2.8,2,3,c,CLAW),4,10,-4,0]]);
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Hd,t:'h',p:[0,6,13]},{v:Tl,t:'t',p:[0,11,-8]});return ps}
+function mBrachio(){const c=0x7b8a6a,c2=0xc2c0a0,B=Vx(),Hd=Vx(),Tl=Vx(),ps=[];
+eb(B,[0,8,-6],[0,10,4],3.2,3.4,4,c,c2);tube(B,[[0,11,5],[0,14,7],[0,18,8],[0,21,9]],[2.1,1],c,c2);
+ellf(Hd,0,22,10.5,1.4,1.3,2,c);ellf(Hd,0,23.3,10,1,.8,1.2,c);[-1,1].forEach(function(s){put(Hd,s*1.5,22.5,10,EYE)});put(Hd,0,23.8,10.6,sh(c,.5));
+tube(Tl,[[0,8,-7],[0,7,-14],[0,5,-24]],[2.4,.4],c,c2);
+legs(ps,[[lg(-3,10,4,1.7,0,1.8,c,CLAW),-3,10,4,0],[lg(3,10,4,1.7,0,1.8,c,CLAW),3,10,4,Math.PI],[lg(-3,8,-5,1.8,0,1.8,c,CLAW),-3,8,-5,Math.PI],[lg(3,8,-5,1.8,0,1.8,c,CLAW),3,8,-5,0]]);
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Hd,t:'h',p:[0,20,8]},{v:Tl,t:'t',p:[0,8,-7]});return ps}
+function mTrike(){const c=0x7a6a4a,c2=0xb9ae8c,B=Vx(),Hd=Vx(),Tl=Vx(),ps=[];
+eb(B,[0,10,-6],[0,10.5,5],4.5,4.8,5,c,c2);tube(B,[[0,11,8],[0,11.5,11]],[3.2,3],c);
+ellf(Hd,0,11,14,3,3.2,4.5,c);ellf(Hd,0,9.5,19.5,1.4,1.7,2.2,0xd8c070);tube(Hd,[[0,12.5,18],[0,15,20.5]],[1.1,.4],BONE);
+[-1,1].forEach(function(s){tube(Hd,[[s*2.8,13.5,13.5],[s*3.4,17,16.5],[s*3,19,18.5]],[1.3,.5],BONE);put(Hd,s*3.2,12,14.5,EYE)});
+for(let x=-7;x<=7;x++)for(let y=11;y<=19;y++){const r=(x/7)*(x/7)+((y-11)/8.5)*((y-11)/8.5);if(r<=1){const z=Math.round(10-(y-11)*.3);put(Hd,x,y,z,r>.8?0xd8c8a0:0x8a6a4a);put(Hd,x,y,z+1,r>.8?0xd8c8a0:0x7a5a3e)}}
+tube(Tl,[[0,10,-7],[0,8.5,-13],[0,6.5,-18]],[3,.7],c,c2);
+legs(ps,[[lg(-4,9,5,2.2,0,2.4,c,CLAW),-4,9,5,0],[lg(4,9,5,2.2,0,2.4,c,CLAW),4,9,5,Math.PI],[lg(-4,9,-4,2.4,0,2.4,c,CLAW),-4,9,-4,Math.PI],[lg(4,9,-4,2.4,0,2.4,c,CLAW),4,9,-4,0]]);
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Hd,t:'h',p:[0,11,9]},{v:Tl,t:'t',p:[0,10,-7]});return ps}
+function mMammoth(){const c=0x5a3a28,c2=0x8a6244,B=Vx(),Hd=Vx(),Tl=Vx(),ps=[];
+eb(B,[0,17,-7],[0,18,5],7,7,7,c,c2);ellf(B,0,22,3,4.5,4,4.5,c);ellf(B,0,10.5,0,7.2,2.2,9,sh(c,.85));
+ellf(Hd,0,17,11,5,5.5,5,c);ellf(Hd,0,21.5,10,3.2,3,3.5,c);tube(Hd,[[0,16,14],[0,11,16],[0,6,17],[0,3,18.5]],[2.6,1.4],c);
+[-1,1].forEach(function(s){tube(Hd,[[s*3,14,13],[s*4.5,9,17],[s*4.8,6,23],[s*3.2,8,28],[s*2.2,12,29]],[1,.35],BONE);put(Hd,s*4.6,18,12,EYE);ellf(Hd,s*5.6,18,9,.8,1.5,1.5,sh(c,.8))});
+tube(Tl,[[0,19,-12],[0,16,-14]],[1,.6],c);
+legs(ps,[[lg(-4.5,11,4.5,2.6,0,3,sh(c,.85),CLAW),-4.5,11,4.5,0],[lg(4.5,11,4.5,2.6,0,3,sh(c,.85),CLAW),4.5,11,4.5,Math.PI],[lg(-4.5,11,-4.5,2.6,0,3,sh(c,.85),CLAW),-4.5,11,-4.5,Math.PI],[lg(4.5,11,-4.5,2.6,0,3,sh(c,.85),CLAW),4.5,11,-4.5,0]]);
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Hd,t:'h',p:[0,17,9]},{v:Tl,t:'t',p:[0,19,-12]});return ps}
+function mRhino(){const c=0x5a4535,c2=0x8a7358,B=Vx(),Hd=Vx(),Tl=Vx(),ps=[];
+eb(B,[0,9,-5],[0,9,4],4.5,4.4,4,c,c2);ellf(B,0,13,4,3.5,3,3.5,c);ellf(B,0,5.5,0,4.8,1.6,8,sh(c,.85));
+ellf(Hd,0,8.5,11,2.8,3,5,c);tube(Hd,[[0,10.5,14],[0,15,16],[0,19,16.5]],[1.8,.5],BONE);tube(Hd,[[0,10.5,11],[0,13.5,11.5],[0,15.5,11]],[1.2,.4],BONE);
+[-1,1].forEach(function(s){put(Hd,s*3,9.5,12,EYE);ellf(Hd,s*2.4,11.5,8,.8,1.4,1,c)});tube(Tl,[[0,10,-9],[0,6,-10]],[.8,.5],c);
+legs(ps,[[lg(-3.5,7,3.5,2.1,0,2.4,c,CLAW),-3.5,7,3.5,0],[lg(3.5,7,3.5,2.1,0,2.4,c,CLAW),3.5,7,3.5,Math.PI],[lg(-3.5,7,-3.5,2.1,0,2.4,c,CLAW),-3.5,7,-3.5,Math.PI],[lg(3.5,7,-3.5,2.1,0,2.4,c,CLAW),3.5,7,-3.5,0]]);
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Hd,t:'h',p:[0,10,7]},{v:Tl,t:'t',p:[0,10,-9]});return ps}
+function mPtero(){const B=Vx(),Hd=Vx(),ps=[],c=0x9a6a4a,c2=0xc8a888;
+ellf(B,0,0,0,1.8,1.6,5,c,c2);tube(B,[[0,0,-5],[0,0,-8]],[1,.5],c);[-1,1].forEach(function(s){put(B,s,-2,-3,sh(c,.8))});
+tube(Hd,[[0,1,5],[0,1,9],[0,.5,14]],[1.6,.5],c2);tube(Hd,[[0,2,5],[0,3.5,2],[0,5,-2]],[.8,.5],0xd8503a);[-1,1].forEach(function(s){put(Hd,s*1.5,2,5.5,EYE)});
+[-1,1].forEach(function(s){const v=Vx();for(let x=1;x<=16;x++){const lead=Math.round(1-x*.12),ch=Math.round(8*(1-x/18)+2),y=Math.round(x*.12);for(let z=lead-ch;z<=lead;z++)put(v,s*x,y,z,z==lead?0x8a5a3a:(x%4==0?0xa87858:0xb98a6a))}ps.push({v:v,t:'w',p:[s*2,0,0],ph:s})});
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Hd,t:'h',p:[0,1,4]});return ps}
+function feathered(o){/* Archaeopteryx and generic bird */
+const B=Vx(),Hd=Vx(),Tl=Vx(),ps=[],c=o.c;eb(B,[0,0,-2],[0,0,2],o.bw,o.bw,o.bl,c,o.c2);tube(B,[[0,1,o.bl],[0,2.5,o.bl+1.5]],[1.6,1.4],c);
+ellf(Hd,0,3,o.bl+2.5,1.4,1.4,1.8,c);tube(Hd,[[0,2.8,o.bl+4],[0,2.5,o.bl+6]],[.8,.4],o.beak);if(o.teeth)for(let z=o.bl+4;z<=o.bl+6;z++)put(Hd,0,2,z,BONE);[-1,1].forEach(function(s){put(Hd,s*1.5,3.4,o.bl+2.5,EYE)});
+for(let i=0;i<o.tl;i++){const w=o.tw*(o.tl>10?1.4:(.6+i/o.tl*1.6));for(let x=-Math.round(w);x<=Math.round(w);x++)put(Tl,x,0,-o.bl-i,(i+Math.abs(x))%2?o.wc:c)}
+[-1,1].forEach(function(s){const v=Vx();for(let x=1;x<=o.ws;x++){const ch=Math.round(o.wd*(1-x/(o.ws*1.4))+1);for(let z=1;z>=1-ch;z--)put(v,s*x,Math.round(x*.1),z,z==1?sh(o.wc,.7):((x+z)%3==0?c:o.wc))}if(o.teeth)put(v,s*(o.ws+1),0,2,BONE);ps.push({v:v,t:'w',p:[s*o.bw,.5,0],ph:s})});
+[-1,1].forEach(function(s){tube(B,[[s*1.2,-1,-1],[s*1.2,-3,-1]],[.6,.5],sh(c,.7))});
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Hd,t:'h',p:[0,2,o.bl]},{v:Tl,t:'t',p:[0,0,-o.bl]});return ps}
+function mArchaeo(){return feathered({c:0x2b2b3a,c2:0x5a5a6a,wc:0x3a3a55,beak:0x4a4a52,bl:3,bw:1.8,tl:14,tw:1,ws:9,wd:5,teeth:1})}
+function mBird(){return feathered({c:0x8a8f9a,c2:0xc8ccd4,wc:0x6a707a,beak:0xe0a030,bl:3,bw:1.8,tl:5,tw:1,ws:8,wd:4})}
+function insect(o){const B=Vx(),ps=[],c=o.c,L=o.len;tube(B,[[0,0,L/2],[0,0,0],[0,0,-L]],[1.1,.6],c,o.c2);for(let z=-L;z<=L/2;z+=3)put(B,0,1,Math.round(z),sh(c,.7));
+ellf(B,0,0,L/2+1,1.7,1.7,1.7,c);[-1,1].forEach(function(s){ellf(B,s*1.6,.8,L/2+1.5,1,1.2,1.2,o.eye)});
+[0,1].forEach(function(k){[-1,1].forEach(function(s){const v=Vx();for(let x=1;x<=o.ws;x++){const ch=Math.round(o.wd*(1-Math.abs(x/o.ws-.55)*.8));for(let z=0;z<ch;z++)put(v,s*x,0,z-k*3,(x%4==0||z==0)?sh(o.wc,.55):o.wc)}ps.push({v:v,t:'w',p:[s*1,1,1-k*3],ph:s*(k?-1:1)})})});ps.push({v:B,t:'b',p:[0,0,0]});return ps}
+function mMegane(){return insect({c:0x2d6a4f,c2:0x9ab86a,eye:0x6a3a2a,wc:0xcfe8d5,len:9,ws:10,wd:4})}
+function mDragonfly(){return insect({c:0x2f8fb0,c2:0x9ad0e0,eye:0x2a4a8a,wc:0xcfe8f5,len:7,ws:8,wd:3})}
+function mButterfly(){const B=Vx(),ps=[];tube(B,[[0,0,3],[0,0,-3]],[.7,.5],0x222222);ellf(B,0,0,3.5,.9,.9,.9,0x222222);ln2(B,[[.5,.6,4],[1.5,2.5,6]]);ln2(B,[[-.5,.6,4],[-1.5,2.5,6]]);
+[-1,1].forEach(function(s){const v=Vx();for(let x=1;x<=6;x++)for(let z=-5;z<=4;z++){const up=z>=-1,r=(x/6)*(x/6)+Math.pow((z-(up?1.5:-2.5))/(up?4:3),2);if(r<=1)put(v,s*x,0,z,r>.78?0x1a1a1a:((x*3+z*5)%7==0?0xffffff:(up?0xff9a40:0xf0b050)))}ps.push({v:v,t:'w',p:[s,0,0],ph:s})});ps.push({v:B,t:'b',p:[0,0,0]});return ps}
+function ln2(v,P){const a=P[0],b=P[1],n=4;for(let i=0;i<=n;i++)put(v,a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,a[2]+(b[2]-a[2])*i/n,0x222222)}
+function mTiktaalik(){const c=0x55633a,c2=0xb7b27a,B=Vx(),Hd=Vx(),Tl=Vx(),ps=[];
+ellf(B,0,1.5,0,3.5,1.8,8,c,c2);ellf(Hd,0,2.2,12,3,1.1,3.2,c);ellf(Hd,0,2,15,1.8,.9,2.2,c);
+[-1,1].forEach(function(s){ellf(Hd,s*1.6,3.4,11.5,.9,.9,.9,c);put(Hd,s*1.6,4,11.5,EYE);put(Hd,s*1.2,1.6,15.5,sh(c,.6))});
+tube(Tl,[[0,2,-8],[0,1.5,-14],[0,1,-18]],[2,.4],c,c2);
+[-1,1].forEach(function(s,i){const v=Vx();tube(v,[[s*3,1.5,6],[s*6,.8,8]],[1.3,.7],c);for(let k=0;k<4;k++)put(v,s*(6+k*.7),0,7+k*1.4,sh(c,.8));ps.push({v:v,t:'l',p:[s*3,1.5,6],ph:i*Math.PI});
+const w=Vx();tube(w,[[s*3,1,-4],[s*5,.5,-5]],[1,.6],c);ps.push({v:w,t:'l',p:[s*3,1,-4],ph:(1-i)*Math.PI})});
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Hd,t:'h',p:[0,2,9]},{v:Tl,t:'t',p:[0,2,-8]});return ps}
+function mDunkle(){const c=0x5d7a8c,c2=0xb8c4cc,B=Vx(),Tl=Vx(),ps=[];
+ellf(B,0,0,8,4.5,3.8,6.5,c,c2);ellf(B,0,-2.2,12,3.2,1,4.2,c2);for(let z=13;z<=16;z++)for(let x=-2;x<=2;x+=2)put(B,x,-1,z,BONE);
+[-1,1].forEach(function(s){ellf(B,s*4.2,1.2,10,.9,1.4,1.4,0xf0f0e0);put(B,s*5,1.2,10,EYE)});tube(B,[[0,0,3],[0,0,-6],[0,0,-14]],[3.8,2],c,c2);ellf(B,0,4,-1,.8,2.6,2.6,sh(c,.8));
+tube(Tl,[[0,0,-14],[0,.5,-22]],[2,.6],c,c2);for(let y=-4;y<=5;y++)put(Tl,0,y,-22-(Math.abs(y)>2?0:1),sh(c,.8));
+[-1,1].forEach(function(s){const v=Vx();for(let x=1;x<=4;x++)for(let z=-x;z<=1;z++)put(v,s*(3+x),-1,6+z,c2);ps.push({v:v,t:'w',p:[s*4,-1,6],ph:s})});
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Tl,t:'t',p:[0,0,-14]});return ps}
+function mAnomalo(){const c=0xd9792f,c2=0xe8b070,B=Vx(),Tl=Vx(),ps=[];
+eb(B,[0,0,-8],[0,0,4],2.2,1.6,2,c,c2);B.forEach(function(q){if(q[2]%3==0)q[3]=sh(c,.82)});
+ellf(B,0,0,6,2,1.6,2,c);[-1,1].forEach(function(s){tube(B,[[s*1.5,1,6],[s*2.4,2.2,7]],[.5,.5],c);ellf(B,s*2.5,2.3,7,.9,.9,.9,0x333333);put(B,s*2.5,2.8,7.5,0xf0f0e0);
+tube(B,[[s*1.2,-.8,7],[s*1.6,-1.2,10],[s*1.2,.2,12],[s*.8,1.8,11]],[.9,.5],0xb85c1d);for(let k=0;k<3;k++)put(B,s*2,-2+k*1.2,10+k,BONE)});
+ellf(B,0,-1.6,7,1.3,.5,1.3,0xf0d8b0);
+for(let k=-3;k<=3;k++)[-1,1].forEach(function(s){const v=Vx();for(let x=1;x<=4;x++)for(let z=0;z<2;z++)put(v,s*(2+x),0,k*2-1+z,x==4?sh(c2,1.1):c2);ps.push({v:v,t:'w',p:[s*2,0,k*2],ph:s*(k%2?1:-1)})});
+tube(Tl,[[0,0,-9],[0,0,-11]],[1.4,1],c);[-1,0,1].forEach(function(k){tube(Tl,[[0,0,-11],[k*2.5,0,-14]],[.9,.6],c2)});
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Tl,t:'t',p:[0,0,-9]});return ps}
+function mTrilobite(){const B=Vx(),d=0x6b4b3a,l=0x8c6a52;
+for(let i=0;i<8;i++){const w=Math.round(5-i*.25),z0=i*2;for(let x=-w;x<=w;x++){const h=Math.abs(x)<=1?3:Math.abs(x)<=2?2:1;for(let y=0;y<h;y++){put(B,x,y,z0,y==h-1?l:d);if(y<h-1||Math.abs(x)<=1)put(B,x,y,z0+1,d)}}}
+ellf(B,0,1.5,18,5.5,2,3.5,d,l);ellf(B,0,3,18.5,1.8,1.2,2.4,l);[-1,1].forEach(function(s){ellf(B,s*2.8,3.4,18,.9,.9,1.3,0x222222);tube(B,[[s*5,1,16],[s*6.5,0,12]],[.7,.4],d)});ellf(B,0,1,-2,3,1.4,2.5,d,l);return[{v:B,t:'b',p:[0,0,0]}]}
+function mStromatolite(){const B=Vx();[[0,0,5],[6,2,3],[-5,-3,3]].forEach(function(o,j){for(let i=0;i<=o[2];i++){const w=Math.floor(Math.sqrt(o[2]*o[2]-i*i*1.3+1));for(let x=-w;x<=w;x++)for(let z=-w;z<=w;z++)if(x*x+z*z<=w*w+1)put(B,o[0]+x,i,o[1]+z,i%2?0x9aa886:(i%3?0x7a8a6a:0x6a7a52))}});return[{v:B,t:'b',p:[0,0,0]}]}
+function human(o){/* upright hominin; o.H = height in voxels */
+const H=o.H,B=Vx(),Hd=Vx(),ps=[],hip=H*.5,sy=H*.78,bw=H*.13,sk=o.k;
+eb(B,[0,hip,0],[0,sy,0],bw,2.2,3,o.cl||sk,o.cl2);if(o.cl)eb(B,[0,hip-2,0],[0,hip+2,0],bw+.3,2.4,3.2,o.cl);
+ellf(Hd,0,H*.9,.5,3.2,3.4,3.4,sk);if(o.hr)ellf(Hd,0,H*.9+1.2,-.3,3.4,2.4,3.4,o.hr);if(o.jaw)ellf(Hd,0,H*.9-2,3,2,1.6,1.8,sk);if(o.brow)for(let x=-2;x<=2;x++)put(Hd,x,Math.round(H*.9+1),4,sh(sk,.55));
+[-1,1].forEach(function(s,i){put(Hd,s*1.6,Math.round(H*.9),4,EYE);
+const lgv=Vx();tube(lgv,[[s*H*.09,hip,0],[s*H*.09,hip*.5,1],[s*H*.09,1,0]],[2.1,1.4],o.cl?sh(sk,.95):sk);ellf(lgv,s*H*.09,0,2,1.4,.8,2.4,sh(sk,.8));ps.push({v:lgv,t:'l',p:[s*H*.09,hip,0],ph:i*Math.PI});
+const av=Vx(),al=H*o.arm,sx=s*(bw+1.8);tube(av,[[sx,sy-1,0],[sx+s*.5,sy-al*.55,0],[sx+s*.7,sy-al,.5]],[1.5,1.1],sk);ellf(av,sx+s*.7,sy-al-1,.5,1.2,1.2,1.2,sh(sk,.9));ps.push({v:av,t:'l',p:[sx,sy-1,0],ph:(1-i)*Math.PI})});
+ps.push({v:B,t:'b',p:[0,0,0]},{v:Hd,t:'h',p:[0,H*.8,0]});return ps}
+function mAustralo(){return human({H:32,k:0x5a4030,hr:0x3a2a1c,cl:0x6a4a34,jaw:1,brow:1,arm:.55})}
+function mSapiens(){return human({H:34,k:0xc68642,hr:0x3b2a1a,cl:0x8b5a2b,arm:.42})}
+const E={
+stromatolite:{n:'Stromatolite',a:'~3.5 Ba – today',i:'Layered mats built by photosynthetic microbes (mostly cyanobacteria). Among the oldest evidence of life; helped raise oxygen. Still forming at Shark Bay, Australia.',m:'static',s:.5,b:null},
+trilobite:{n:'Trilobite',a:'~520–252 Ma',i:'Armoured marine arthropods, 1 cm to ~70 cm, with calcite compound eyes. Excellent index fossils; extinct at the end of the Permian.',m:'crawl',sp:.4,s:.045,b:null},
+anomalocaris:{n:'Anomalocaris',a:'~520–500 Ma',i:'A Cambrian predator up to ~1 m with grasping front appendages: a radiodont, an early relative of arthropods.',m:'swim',sp:1.2,s:.08,b:null},
+dunkleosteus:{n:'Dunkleosteus',a:'~382–358 Ma',i:'An armoured placoderm fish up to ~6 m (estimates vary) with self-sharpening bony jaw plates. A top Devonian predator.',m:'swim',sp:1.6,s:.18,b:null},
+tiktaalik:{n:'Tiktaalik',a:'~375 Ma',i:'A lobe-finned fish with a neck and sturdy fins that shows the fish-to-tetrapod transition. A transitional form, not a direct ancestor of one species.',m:'crawl',sp:.6,s:.2,b:null},
+meganeura:{n:'Meganeura',a:'~300 Ma',i:'A giant griffinfly (not a true dragonfly) with a ~65–70 cm wingspan. High oxygen likely allowed such large insects.',m:'fly',sp:2.4,s:.05,b:null},
+coelophysis:{n:'Coelophysis',a:'~210–200 Ma',i:'A slender early theropod dinosaur about 3 m long that ran on two legs.',m:'walk',sp:2,s:.18,b:null},
+stegosaurus:{n:'Stegosaurus',a:'~155–145 Ma',i:'A ~9 m herbivore with back plates and tail spikes. What the plates were for (display, defence, heat) is still debated.',m:'walk',sp:1,s:.5,b:null},
+brachiosaurus:{n:'Brachiosaurus',a:'~154–150 Ma',i:'A giant sauropod about 22 m long; its long neck reached high foliage.',m:'walk',sp:.9,s:.5,b:null},
+trex:{n:'Tyrannosaurus rex',a:'~68–66 Ma',i:'An apex predator about 12 m long with a powerful bite. Evidence suggests it both hunted and scavenged. Drawn horizontal, with scaly lips over the teeth (a recent, debated reconstruction); feathers on adults are unconfirmed.',m:'walk',sp:1.6,s:.5,b:null},
+triceratops:{n:'Triceratops',a:'~68–66 Ma',i:'A ~8–9 m herbivore with a bony frill and three horns. The frill was likely used for display.',m:'walk',sp:1.1,s:.5,b:null},
+pteranodon:{n:'Pteranodon',a:'~86–84 Ma',i:'A pterosaur (a flying reptile, not a dinosaur) with a ~6 m wingspan and a toothless beak. It ate fish.',m:'fly',sp:3,s:.18,b:null},
+australopithecus:{n:'Australopithecus afarensis',a:'~3.9–2.9 Ma',i:'An upright-walking early hominin about 1.2 m tall, brain ~430 cm³. “Lucy” is ~3.2 million years old. Humans did not evolve from modern monkeys; we share ancestors.',m:'walk',sp:1.2,s:.075,b:null},
+mammoth:{n:'Woolly mammoth',a:'~400,000–4,000 years ago',i:'About 3 m tall with thick fur and long tusks. Small populations survived on Wrangel Island until ~4,000 years ago.',m:'walk',sp:1,s:.25,b:null},
+rhino:{n:'Woolly rhinoceros',a:'~350,000–14,000 years ago',i:'A cold-steppe herbivore about 3.5 m long with a large nasal horn; known from frozen carcasses and cave art.',m:'walk',sp:1.3,s:.3,b:null},
+sapiens:{n:'Homo sapiens',a:'≥300,000 years ago – today',i:'Our species: large brain (~1,350 cm³ average), language and tools. Agriculture and permanent settlements began in the Holocene.',m:'walk',sp:1.4,s:.11,b:null}};
+Object.assign(E,{archaeopteryx:{n:'Archaeopteryx',a:'~150 Ma',i:'A crow-sized feathered dinosaur with wings, teeth and a long bony tail, showing features of both dinosaurs and birds. How well it flew is still studied.',m:'fly',sp:2.6,s:.1,b:null},
+dragonfly:{n:'Dragonfly',a:'Mesozoic–today',i:'Dragonfly-like insects (Odonata and their relatives) were hunting over waters by the Mesozoic; they are relatives of the giant Carboniferous griffinflies but a different group.',m:'fly',sp:3,s:.04,b:null},
+bird:{n:'Bird',a:'modern groups ~60 Ma onward',i:'Birds are living dinosaurs. Modern bird groups diversified after the end-Cretaceous extinction.',m:'fly',sp:3,s:.07,b:null},
+butterfly:{n:'Butterfly',a:'Cenozoic diversification',i:'Butterflies and moths (Lepidoptera) diversified alongside flowering plants.',m:'fly',sp:1.6,s:.045,b:null}});
+/* New models and sizes (1 voxel ~ s metres). Insect/butterfly models are enlarged so they are visible. */
+const NEW={stromatolite:[mStromatolite,.3],trilobite:[mTrilobite,.035],anomalocaris:[mAnomalo,.05],dunkleosteus:[mDunkle,.15],tiktaalik:[mTiktaalik,.05],meganeura:[mMegane,.03],coelophysis:[mCoel,.08],stegosaurus:[mStego,.18],brachiosaurus:[mBrachio,.65],trex:[mTrex,.22],triceratops:[mTrike,.21],pteranodon:[mPtero,.18],australopithecus:[mAustralo,.0375],mammoth:[mMammoth,.13],rhino:[mRhino,.14],sapiens:[mSapiens,.05],archaeopteryx:[mArchaeo,.03],dragonfly:[mDragonfly,.035],bird:[mBird,.07],butterfly:[mButterfly,.045]};
+const ALT={meganeura:3,dragonfly:2.5,butterfly:2,archaeopteryx:7,bird:8,pteranodon:14};Object.keys(ALT).forEach(function(k){E[k].alt=ALT[k]});
+Object.keys(NEW).forEach(function(k){E[k].b=NEW[k][0];E[k].s=NEW[k][1]});
+/* Size and habitat shown when examining an organism (approximate; ranges follow the descriptions above). */
+const EX={stromatolite:['Colonies from centimetres to several metres across','Shallow marine and lake waters'],trilobite:['~1 cm to ~70 cm long (most are a few cm)','Sea floors worldwide'],anomalocaris:['Up to ~1 m (estimates vary)','Open marine waters'],dunkleosteus:['Up to ~6 m (estimates vary)','Marine, mainly shallow seas'],tiktaalik:['~1.2–2.7 m (estimates vary)','Shallow freshwater and coastal waters'],meganeura:['Wingspan ~65–70 cm','Coal-swamp forests of Europe'],coelophysis:['~3 m long','Floodplains of south-western North America'],stegosaurus:['~9 m long','Floodplains of western North America (Morrison Formation)'],brachiosaurus:['~22 m long (estimates vary)','Floodplains of western North America (Morrison Formation)'],trex:['~12 m long','Western North America (Laramidia): forests and coastal plains'],triceratops:['~8–9 m long','Western North America (Laramidia)'],pteranodon:['Wingspan ~6 m','Coasts and the Western Interior Seaway of North America'],australopithecus:['~1.2 m tall','Woodland and grassland of East Africa'],mammoth:['~3 m tall','Cold steppe of northern Eurasia and North America'],rhino:['~3.5 m long','Cold steppe of northern Eurasia'],sapiens:['~1.5–1.8 m typical adult height','Every continent except Antarctica'],archaeopteryx:['Crow-sized, ~0.5 m long','Island lagoons of the Solnhofen region, Germany'],dragonfly:['Varies by species (model enlarged to be visible)','Near fresh water; larvae are aquatic'],bird:['Varies by species','Almost every habitat'],butterfly:['Varies by species (model enlarged to be visible)','Habitats with flowering plants']};
+Object.keys(EX).forEach(function(k){E[k].z=EX[k][0];E[k].h=EX[k][1]});
+/* How we know (evidence) + strength of evidence behind the model. */
+const EV={stromatolite:['Layered rock structures; the microbes themselves rarely survive. Stromatolites at Strelley Pool, Australia, are ~3.4 Ba old.','Moderate'],trilobite:['Hard calcified shells fossilise easily; over 20,000 species are described.','Strong'],anomalocaris:['Compression fossils from the Burgess Shale (Canada) and Chengjiang (China). Its parts were first mistaken for separate animals.','Moderate'],dunkleosteus:['Armour plates and jaws from the Cleveland Shale (Ohio, USA). The rear of the body is poorly known, so the tail is inferred from relatives.','Moderate'],tiktaalik:['Found in 2004 on Ellesmere Island, Arctic Canada.','Strong'],meganeura:['Wing fossils from Commentry, France; body proportions are inferred.','Moderate'],coelophysis:['Many skeletons from the Ghost Ranch quarry, New Mexico.','Strong'],stegosaurus:['Many skeletons from the Morrison Formation, USA.','Strong'],brachiosaurus:['A limited number of partial skeletons.','Moderate'],trex:['Dozens of skeletons (including “Sue”); small skin impressions show scales on parts of the body.','Strong'],triceratops:['Many skulls and skeletons from western North America.','Strong'],pteranodon:['Over 1,000 specimens, mostly from Kansas; wing membranes are known from related pterosaurs.','Strong (skeleton), moderate (wings)'],australopithecus:['“Lucy” (found in Ethiopia in 1974) and fossil footprints at Laetoli, Tanzania, probably made by this species.','Strong'],mammoth:['Frozen carcasses in Siberian permafrost, bones, DNA and cave art.','Strong'],rhino:['Frozen carcasses, bones and cave art.','Strong'],sapiens:['Skeletons, tools and DNA; the oldest widely accepted fossils (Jebel Irhoud, Morocco) are ~300,000 years old.','Strong'],archaeopteryx:['About a dozen skeletons from the Solnhofen limestone, Germany, several with feather impressions.','Strong'],dragonfly:['Insect wings and bodies preserved in fine-grained rock and amber.','Generic model, not one species'],bird:['Feathered dinosaur fossils plus the anatomy of living birds.','Generic model, not one species'],butterfly:['Rare fossils of wings and scales, so their early history is poorly known.','Generic model, limited evidence']};
+/* One field question per organism: [question, right answer, wrong, wrong, explanation]. */
+const QD={stromatolite:['What built stromatolites?','Mats of microbes, mostly cyanobacteria','Giant sponges','Early fish','Layered mats of photosynthetic microbes. They are among the oldest evidence of life and helped raise oxygen.'],trilobite:['What were trilobite eyes made of?','Calcite crystal lenses','Soft jelly','A single simple eyespot','Trilobites had compound eyes made of calcite.'],anomalocaris:['Anomalocaris was an early relative of which group?','Arthropods','Mammals','Fish','It was a radiodont, an early relative of arthropods (insects, spiders, crustaceans).'],dunkleosteus:['What did Dunkleosteus have instead of teeth?','Self-sharpening bony jaw plates','Rows of replaceable teeth','A soft beak','Its bony jaw plates sharpened themselves as they wore.'],tiktaalik:['Tiktaalik helps show the transition from…','Fish to limbed land animals','Reptiles to birds','Apes to humans','It had a neck and sturdy fins. It is a transitional form, not a direct ancestor of a particular species.'],meganeura:['What probably allowed giant insects like Meganeura?','High atmospheric oxygen','Weaker gravity','No wind','Oxygen was ~30% or more in the Carboniferous, which likely allowed such large insects.'],coelophysis:['How did Coelophysis move?','On two legs','On four legs','By swimming only','It was a slender early theropod that ran on two legs.'],stegosaurus:['What is still debated about Stegosaurus?','What its back plates were for','Whether it ate meat','Whether it had a tail','Display, defence and heat control have all been proposed for the plates.'],brachiosaurus:['What did Brachiosaurus’s long neck let it reach?','High foliage','Deep water','Underground burrows','It was a giant sauropod that could browse high vegetation.'],trex:['How is T. rex thought to have found food?','Both hunting and scavenging','Plants only','Filtering plankton','Evidence suggests it did both.'],triceratops:['What was the Triceratops frill likely used for?','Display','Digging','Swimming','The frill was likely used for display.'],pteranodon:['Pteranodon was a…','Pterosaur, not a dinosaur','Dinosaur','Giant bird','Pterosaurs were flying reptiles, a separate group from dinosaurs.'],archaeopteryx:['Archaeopteryx shows features of both…','Dinosaurs and birds','Fish and amphibians','Reptiles and mammals','It had wings and feathers but also teeth and a long bony tail.'],dragonfly:['Giant griffinflies like Meganeura were…','Relatives of dragonflies, but a different group','The same species as dragonflies','Ancestors of butterflies','They were not true dragonflies.'],bird:['Birds are living…','Dinosaurs','Mammals','Pterosaurs','Birds are a surviving group of dinosaurs.'],butterfly:['Butterflies and moths diversified alongside…','Flowering plants','Conifers','Trilobites','Their diversification is linked to flowering plants.'],australopithecus:['About how old is “Lucy”?','~3.2 million years','~320,000 years','~32 million years','Lucy is an Australopithecus afarensis skeleton about 3.2 million years old.'],mammoth:['Where did small mammoth populations survive until ~4,000 years ago?','Wrangel Island','Australia','Madagascar','Wrangel Island is in the Arctic Ocean.'],rhino:['How do we know the woolly rhinoceros?','Frozen carcasses and cave art','Footprints only','Living relatives only','Frozen carcasses, bones and cave art all survive.'],sapiens:['Roughly when did agriculture begin?','~11,700 years ago, in the Holocene','~300 years ago','~3 million years ago','Agriculture and permanent settlements began in the Holocene.']};
+/* ---------- WORLD STATE ---------- */
+const Pl={x:8,y:30,z:8,vy:0,yaw:0,pit:0,ty:0,tp:0,vx:0,vz:0,cy:30,coy:0,buf:0,g:0},CHs=new Map(),EN=[];let RC=coarse?3:4,fa=0,fn=0,nrT=0,jh=0;
+const wt=(function(){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');for(let i=0;i<16;i++)for(let j=0;j<16;j++){const v=190+Math.floor(hs(i,j,5)*65);g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(i,j,1,1)}const t=new T3.CanvasTexture(c);t.wrapS=t.wrapT=T3.RepeatWrapping;t.magFilter=T3.NearestFilter;t.repeat.set(900,900);return t})();
+const wat=new T3.Mesh(new T3.PlaneGeometry(900,900),new T3.MeshBasicMaterial({map:wt,color:0x2f7fc0,transparent:true,opacity:.6,side:T3.DoubleSide}));wat.rotation.x=-Math.PI/2;sc.add(wat);
+const dome=new T3.Mesh(new T3.SphereGeometry(500,24,16),new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T3.Color()},bot:{value:new T3.Color()},sd:{value:new T3.Vector3(.55,.8,.35).normalize()}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 top,bot,sd;varying vec3 d;void main(){vec3 n=normalize(d);float h=clamp(n.y,0.,1.);vec3 c=mix(bot,top,pow(h,.55));float s=max(dot(n,sd),0.);c+=vec3(1.,.82,.55)*(pow(s,600.)*3.+pow(s,12.)*.35);gl_FragColor=vec4(c,1.);}'}));dome.renderOrder=-1;sc.add(dome);
+const CT=(function(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');for(let i=0;i<64;i++)for(let j=0;j<64;j++){const v=vn(i*.1,j*.1,4)*.7+vn(i*.3,j*.3,5)*.3,a=Math.max(0,Math.min(1,(v-.42)*3.5))*Math.max(0,1-Math.hypot(i-32,j-32)/32);g.fillStyle='rgba(255,255,255,'+a.toFixed(2)+')';g.fillRect(i,j,1,1)}return new T3.CanvasTexture(c)})(),cg=new T3.PlaneGeometry(80,50);cg.rotateX(-Math.PI/2);
+const cloudG=new T3.InstancedMesh(cg,new T3.MeshBasicMaterial({map:CT,transparent:true,depthWrite:false,opacity:.9,fog:false,side:T3.DoubleSide}),28),cp=[];for(let i=0;i<28;i++)cp.push([hs(i,1,3)*360,hs(i,2,3)*360]);sc.add(cloudG);
+const dummy=new T3.Object3D(),WX=[['a',0x888078,.16,-1.5],['b',0xbff6ff,.1,1.6],['b',0xbff6ff,.1,1.6],['b',0xbff6ff,.1,1.6],['b',0xbff6ff,.1,1.6],['r',0x9ac4ff,.05,-22],0,['r',0x9ac4ff,.05,-22],['r',0x9ac4ff,.05,-22],0,['s',0xffffff,.12,-2.2]],
+pm=new T3.InstancedMesh(new T3.BoxGeometry(1,1,1),new T3.MeshBasicMaterial({color:0xffffff}),260),po=[];for(let i=0;i<260;i++)po.push([hs(i,1,8)*40-20,hs(i,2,8)*24,hs(i,3,8)*40-20]);sc.add(pm);
+function ground(x,z){const fx=x-.5,fz=z-.5,ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,a=H(ix,iz),b=H(ix+1,iz),c=H(ix,iz+1),d=H(ix+1,iz+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v+.75}
+function ck(a,b){return a+','+b}
+function manage(sync){const pcx=Math.floor(Pl.x/CS),pcz=Math.floor(Pl.z/CS);CHs.forEach(function(m,k){const p=k.split(',');if(Math.max(Math.abs(p[0]-pcx),Math.abs(p[1]-pcz))>RC+1){sc.remove(m);m.geometry.dispose();CHs.delete(k)}});
+const need=[];for(let dx=-RC;dx<=RC;dx++)for(let dz=-RC;dz<=RC;dz++)if(!CHs.has(ck(pcx+dx,pcz+dz)))need.push([dx,dz]);need.sort(function(a,b){return a[0]*a[0]+a[1]*a[1]-b[0]*b[0]-b[1]*b[1]});let n=0;const t0=performance.now();
+for(let i=0;i<need.length;i++){const d=need[i];if(sync?d[0]*d[0]+d[1]*d[1]>2:(n>=1&&performance.now()-t0>5))break;const m=new T3.Mesh(chunk(pcx+d[0],pcz+d[1]),MAT);m.position.set((pcx+d[0])*CS,0,(pcz+d[1])*CS);sc.add(m);CHs.set(ck(pcx+d[0],pcz+d[1]),m);n++}}
+const SHG=new T3.CircleGeometry(1,14),SHM=new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false});SHG.rotateX(-Math.PI/2);
+/* Creature geometry is built once per species and shared by every instance (disposed when the era changes). */
+const GC=new Map();
+function disposeGeo(){GC.forEach(function(v){v.parts.forEach(function(p){p.geo.dispose()})});GC.clear()}
+function entGeo(id){let c=GC.get(id);if(c)return c;const e=E[id];c={parts:[],r:.3};
+e.b().forEach(function(p){const list=Array.from(p.v.values()),ym=list.reduce(function(a,q){return Math.max(a,q[1])},-99),has=function(x,y,z){return p.v.has(KY(x,y,z))};
+list.forEach(function(q){const col=q[3];if(col!=0x111111&&col!=0xe8dfc8){const r=hs(q[0],q[1]*5+q[2],77);if(r<.2)q[3]=sh(col,.86);else if(r>.9)q[3]=sh(col,1.08);if(q[1]>=ym-1)q[3]=sh(q[3],.88)}});
+c.parts.push({geo:faces(list,has,p.p[0],p.p[1],p.p[2],1),t:p.t,p:p.p,ph:p.ph||0})});
+const g=new T3.Group();c.parts.forEach(function(q){const m=new T3.Mesh(q.geo,MAT);m.position.set(q.p[0],q.p[1],q.p[2]);g.add(m)});g.scale.setScalar(e.s);
+const bb=new T3.Box3().setFromObject(g);c.r=Math.max(.3,Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)*.45);GC.set(id,c);return c}
+/* Habitat rules: swimmers need deep water, bottom-dwellers any water, walkers dry land clear of trunks; flyers go anywhere. */
+function habOK(e,x,z){const m=e.m;if(m=='fly')return true;const h=H(Math.floor(x),Math.floor(z));if(m=='swim')return h<Q.sea-2;if(m=='crawl'||m=='static')return h<Q.sea;return h>Q.sea&&!blocked(x,z,.8)}
+function pickSpot(e,d0,d1){for(let k=0;k<40;k++){const a=Math.random()*6.2832,d=d0+Math.random()*(d1-d0),x=Pl.x+Math.cos(a)*d,z=Pl.z+Math.sin(a)*d;if(habOK(e,x,z)&&EN.every(function(o){return Math.hypot(o.x-x,o.z-z)>Math.max(8,e.s*40,o.e.s*40)}))return[x,z]}return null}
+function mkEnt(id,i){const e=E[id],spot=pickSpot(e,10,85);if(!spot)return null;const c=entGeo(id),g=new T3.Group(),parts=[];
+c.parts.forEach(function(q){const m=new T3.Mesh(q.geo,MAT);m.position.set(q.p[0],q.p[1],q.p[2]);g.add(m);parts.push({m:m,t:q.t,ph:q.ph})});
+const root=new T3.Group();root.add(g);g.scale.setScalar(e.s);root.userData={id:id};sc.add(root);const s2=new T3.Mesh(SHG,SHM);sc.add(s2);
+return{g:root,sh:s2,r:c.r,e:e,parts:parts,x:spot[0],z:spot[1],hd:hs(i,3,9)*6.28,ph:hs(i,5,9)*6.28,rt:0}}
+function spawn(){EN.forEach(function(e){sc.remove(e.g);sc.remove(e.sh)});EN.length=0;Q.an.forEach(function(id){const n=Math.ceil((id=='stromatolite'?12:E[id].m=='fly'?5:7)*(coarse?.7:1));for(let i=0;i<n;i++){const en=mkEnt(id,i);if(en)EN.push(en)}})}
+const NE=Object.keys(E).length,IDS=Object.keys(E).sort(),F=new Set(),DN=new Set(),QZ={},ST={last:-99,streak:0,dd:-99};let xp=0;
+/* Progress is saved on this device only (localStorage) and validated on load. */
+(function(){try{const d=JSON.parse(localStorage.getItem('eot-save')||'{}');(d.F||[]).forEach(function(k){if(E[k])F.add(k)});(d.dn||[]).forEach(function(k){k=k|0;if(k>=0&&k<P.length)DN.add(k)});if(d.qz)Object.keys(d.qz).forEach(function(k){if(E[k]&&(d.qz[k]=='c'||d.qz[k]=='w'))QZ[k]=d.qz[k]});xp=Math.max(0,Math.min(5000,+d.xp||0));if(d.st){ST.last=+d.st.last||-99;ST.streak=+d.st.streak||0;ST.dd=+d.st.dd||-99}}catch(x){}})();
+function save(){try{localStorage.setItem('eot-save',JSON.stringify({F:Array.from(F),dn:Array.from(DN),qz:QZ,xp:xp,st:ST}))}catch(x){}}
+function today(){const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)}
+function eraOf(id){for(let i=0;i<P.length;i++)if(P[i].an.indexOf(id)>=0)return i;return -1}
+function KEYL(i){return i<9?String(i+1):i==9?'0':'−'}
+function dailyId(){return IDS[today()%IDS.length]}
+function streakNow(){return ST.last>=today()-1?ST.streak:0}
+function clk(m){const h=(1-m/4540)*24,hh=Math.floor(h),mm=Math.floor((h-hh)*60);return(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm}
+const RK=[[0,'Curious Visitor'],[75,'Fossil Spotter'],[200,'Field Paleontologist'],[400,'Deep-Time Explorer'],[650,'Chief Curator']];
+function rankOf(x){let r=0;for(let i=0;i<RK.length;i++)if(x>=RK[i][0])r=i;return r}
+let goldAt=0,goldT=0,gq=[];function gold(m,ms){const d=$('#gt'),n=Date.now();gq=(n-goldAt<1500&&d.style.display=='block'?gq:[]).concat(m).slice(-3);d.innerHTML=gq.join('<br>');goldAt=n;d.style.display='block';clearTimeout(goldT);goldT=setTimeout(function(){d.style.display='none'},ms||3500)}
+function award(n,why){const r0=rankOf(xp);xp+=n;const r1=rankOf(xp);gold(why+' · +'+n+' XP'+(r1>r0?' · New rank: '+RK[r1][1]+'!':''),r1>r0?6000:3500);save();if(Q)ui()}
+function ui(){const r=rankOf(xp),nx=RK[r+1],pr=nx?Math.round((xp-RK[r][0])/(nx[0]-RK[r][0])*100):100;
+$('#st').innerHTML='<b>'+Q.n+'</b> · '+fm(Q.a)+' – '+fm(Q.b)+'<br>Earth-day clock '+clk(Q.a)+'<br>'+RK[r][1]+' · '+F.size+'/'+NE+' found · '+xp+' XP<div class="bar"><i style="width:'+pr+'%"></i></div>'}
+function markTL(){document.querySelectorAll('#tl button').forEach(function(b,k){b.textContent=(DN.has(k)?'★ ':'')+b.dataset.l;b.className=k==cur?'on':''})}
+function renderDaily(){const id=dailyId(),n=streakNow();$('#dm').textContent=(ST.dd==today()?'Today’s mission complete ✓':'Today’s mission: find '+E[id].n+' in the '+P[eraOf(id)].n)+' · streak '+n+' day'+(n==1?'':'s')}
+function info(h){const d=$('#info');d.innerHTML='<button id="x" style="float:right;padding:0 8px">✕</button>'+h;d.style.display='block'}
+$('#info').addEventListener('click',function(e){if(e.target.id=='x')$('#info').style.display='none'});
+const fm=function(m){return m==0?'present':m>=1000?(m/1000)+' Ba':m+' Ma'};
+function fmt(m){return m>=1000?(m/1000).toFixed(2)+' billion years ago':m>=1?(Math.round(m*10)/10)+' million years ago':'the present'}
+/* Solid plants: circles around trunks/canopies low enough to reach the player's eye. Uses the same deterministic placement as chunk(), so it needs no stored data. */
+/* How far foliage reaches at head height, used to keep the spawn point out of leaves. */const REACH={fern:4.5,tfern:5,cycad:5,bennett:4,palm:5.5,sanford:8,araucaria:5,dicro:5,calam:4,sigil:4,lepido:5,cord:4,walchia:3.5,magnolia:6,acacia:7,redwood:4,tree:4.5,ginkgo:3,spruce:3.5,birch:3,horse:2,shrub:2};
+const SOLIDR={lepido:2.4,sigil:1.9,calam:1.2,cord:1.4,sanford:1.3,walchia:1.6,araucaria:1.6,redwood:3,magnolia:1.5,palm:1,acacia:1.4,birch:1,spruce:1.8,tree:2,ginkgo:1.4,tfern:1.2,dicro:1.2,cycad:1.6,bennett:2};
+function blocked(x,z,r,all){for(let a=Math.floor((x-6)/5);a<=Math.floor((x+6)/5);a++)for(let b=Math.floor((z-6)/5);b<=Math.floor((z+6)/5);b++)for(let i=0;i<Q.pl.length;i++){const t=Q.pl[i][0];if(hs(a,b,i+1)>=Q.pl[i][1]*dn(t))continue;let rad=SOLIDR[t];if(all)rad=Math.max(rad||0,REACH[t]||2.6);if(rad===undefined&&t!='rock'&&t!='mound')continue;
+const px=a*5+Math.floor(hs(a,b,i+20)*5),pz=b*5+Math.floor(hs(a,b,i+40)*5);if(rad===undefined)rad=(t=='rock'?1:2)+Math.floor(hs(px,pz,51)*3)+.6;const dx=x-px-.5,dz=z-pz-.5,rr=rad+r;
+if(dx*dx+dz*dz<rr*rr){const h=H(px,pz);if(MARINE.has(t)?h<Q.sea:h>Q.sea)return true}}return false}
+function spawnPoint(){for(let pass=1;pass>=0;pass--)for(let r=0;r<90;r+=4)for(let k=0;k<8;k++){const a=k*.785+r,x=8+Math.cos(a)*r,z=8+Math.sin(a)*r,h=H(Math.floor(x),Math.floor(z));if((Q.sea>=25||h>Q.sea+1)&&!blocked(x,z,pass?2.2:3,pass))return[x,z]}return[8,8]}
+function load(i){cur=i;Q=P[i];CHs.forEach(function(m){sc.remove(m);m.geometry.dispose()});CHs.clear();disposeGeo();
+dome.material.uniforms.bot.value.setHex(Q.sky);dome.material.uniforms.top.value.setHex(Q.sky).lerp(new T3.Color(Q.lava?0x120402:Q.sea>=25?0x021a2a:0x2a5fb0),.65);sc.background=new T3.Color(Q.sky);sc.fog=new T3.Fog(Q.sky,RC*CS*.3,RC*CS);wat.material.color.setHex(Q.wc);wat.material.opacity=Q.lava?.92:.6;cloudG.visible=!!Q.cl;
+const sp0=spawnPoint();Pl.x=sp0[0];Pl.z=sp0[1];Pl.y=ground(Pl.x,Pl.z)+.1;Pl.cy=Pl.y;Pl.vy=Pl.vx=Pl.vz=0;Pl.ty=Pl.yaw;Pl.tp=Pl.pit;manage(true);spawn();
+markTL();
+info('<b>'+Q.n+'</b> · '+Q.e+' · '+fm(Q.a)+' to '+fm(Q.b)+'<br>'+Q.t+'<br><small>Dates follow current ICS values; some textbook dates are simplified. Blocks are an artistic reconstruction.</small>'+(Q.flora?'<small>Plants in this scene: '+Q.flora+'</small>':'')+(Q.note?'<small>'+Q.note+'</small>':'')+(Q.end?'<small>How it ended: '+Q.end+'</small>':''));uwPrev=null;ui();
+if(!Q.an.length){if(!DN.has(i)){DN.add(i);markTL();award(20,'Visited the '+Q.n)}gold(coarse?'No life yet. Tap an era at the top to travel forward in time.':'No life yet. Press + or pick an era to travel forward in time.',7000)}}
+let busy=0,tw=0,fromA=0,toA=0,tgt=0,started=0;
+function go(i){if(busy||i<0||i>=P.length||i==cur)return;busy=1;tw=0;fromA=cur<0?0:P[cur].a;toA=P[i].a;tgt=i;$('#fx').style.opacity=1}
+P.forEach(function(p,i){const b=document.createElement('button');b.textContent=(coarse?'':(i<9?i+1:i==9?'0':'−')+' ')+p.n.slice(0,3);b.title=p.n;b.dataset.l=b.textContent;b.onclick=function(){go(i)};$('#tl').appendChild(b)});
+
+/* ---------- INPUT ---------- */
+const K={},rc=new T3.Raycaster();rc.far=45;let jv=[0,0],jump=0;
+const KM={Minus:10,NumpadSubtract:10,Digit0:9,Numpad0:9};for(let i=1;i<=9;i++){KM['Digit'+i]=i-1;KM['Numpad'+i]=i-1}
+addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code=='KeyH'||e.code=='F1'){e.preventDefault();if(!e.repeat)toggleHelp();return}if(e.code=='Escape'){toggleHelp(0);openJ(0);return}if(e.code=='KeyJ'){if(!e.repeat&&started)openJ();return}if(!started)return;K[e.code]=1;if(KM[e.code]!==undefined)go(KM[e.code]);if(!e.repeat){if(e.code=='Equal'||e.code=='NumpadAdd')go((cur+1)%P.length);if(e.code=='KeyE')interact()}if(e.code=='Space'||e.code.indexOf('Arrow')==0)e.preventDefault()});addEventListener('keyup',function(e){K[e.code]=0});
+function row(k,v){return'<div class="row"><span>'+k+'</span><div>'+v+'</div></div>'}
+function checkEra(id){for(let i=0;i<P.length;i++)if(P[i].an.indexOf(id)>=0&&!DN.has(i)&&P[i].an.every(function(a){return F.has(a)})){DN.add(i);markTL();award(50,'Era complete: '+P[i].n)}}
+function showOrg(id){const e=E[id],ev=EV[id]||['','']; 
+if(!F.has(id)){F.add(id);award(25,'New discovery: '+e.n);checkEra(id)}
+const day=today();if(id==dailyId()&&ST.dd!=day){ST.dd=day;ST.streak=ST.last==day-1?ST.streak+1:1;ST.last=day;award(30,'Daily mission complete (streak '+ST.streak+')');renderDaily()}
+info('<b>'+e.n+'</b>'+row('Age',e.a)+row('Size',e.z||'—')+row('Habitat',e.h||'—')+'<p>'+e.i+'</p>'+row('How we know',ev[0])+row('Evidence',ev[1])+'<button id="qz" data-id="'+id+'">'+(QZ[id]=='c'?'Field question ✓ · review':QZ[id]?'Try the field question again':'Test yourself · +15 XP')+'</button><small>Reconstruction note: fossils show structure, size and age; the colours, soft tissue, behaviour and movement of these voxel models are artistic reconstructions and open to revision.</small>')}
+const QO={};
+function askQ(id){const d=QD[id];if(!d)return;const o=[0,1,2].sort(function(){return Math.random()-.5});QO[id]=o;info('<b>'+E[id].n+' · field question</b><p>'+d[0]+'</p>'+o.map(function(k,i){return'<button class="qo" data-id="'+id+'" data-i="'+i+'">'+d[1+k]+'</button>'}).join(''))}
+function answerQ(id,i){const d=QD[id],o=QO[id];if(!d||!o)return;const ok=o[i]==0,first=!QZ[id];if(ok){QZ[id]='c';save();if(first)award(15,'Correct')}else if(first){QZ[id]='w';save()}
+info('<b>'+E[id].n+'</b><p><b>'+(ok?'Correct!':'Not quite.')+'</b> '+(ok?'':'The answer: '+d[1]+'. ')+d[4]+'</p><button id="qb" data-id="'+id+'">Back to notes</button>')}
+$('#info').addEventListener('click',function(e){const b=e.target.closest('button');if(!b)return;if(b.id=='qz')askQ(b.dataset.id);else if(b.id=='qb')showOrg(b.dataset.id);else if(b.className=='qo')answerQ(b.dataset.id,+b.dataset.i)});
+function interact(){if(!Q||busy||!started)return;rc.setFromCamera({x:0,y:0},cam);const hits=rc.intersectObjects(EN.map(function(e){return e.g}),true);if(!hits.length)return;
+const th=rc.intersectObjects(Array.from(CHs.values()),false);if(th.length&&th[0].distance<hits[0].distance)return;/* terrain or a plant is in the way */
+let o=hits[0].object;while(o&&!o.userData.id)o=o.parent;if(!o)return;showOrg(o.userData.id)}
+/* Field journal: every organism by era; undiscovered ones show a hint. */
+const HINT={walk:'a land animal',swim:'a swimmer',crawl:'lives on the sea floor',fly:'it flies',static:'a fixed structure on the sea floor'};
+function jhtml(){const r=rankOf(xp),nx=RK[r+1],pr=nx?Math.round((xp-RK[r][0])/(nx[0]-RK[r][0])*100):100,did=dailyId(),n=streakNow();
+let h='<button id="jx" style="float:right;padding:0 8px">✕</button><b>Field journal</b><br>'+RK[r][1]+' · '+xp+' XP'+(nx?' · next rank at '+nx[0]+' XP':' · top rank')+'<div class="bar" style="margin-left:0"><i style="width:'+pr+'%"></i></div>';
+h+=row('Today',ST.dd==today()?'Mission complete ✓':'Find and examine '+E[did].n+' in the '+P[eraOf(did)].n+(coarse?'':' (press '+KEYL(eraOf(did))+')')+' · +30 XP')+row('Streak',n+' day'+(n==1?'':'s')+' in a row')+row('Found',F.size+' of '+NE+' organisms');
+for(let i=0;i<P.length;i++){const ids=IDS.filter(function(k){return eraOf(k)==i});if(!ids.length){if(DN.has(i))h+='<div class="eh">★ '+P[i].n+' · visited</div>';continue}
+h+='<div class="eh">'+(DN.has(i)?'★ ':'')+P[i].n+' · '+ids.filter(function(k){return F.has(k)}).length+'/'+ids.length+'</div>';
+ids.forEach(function(k){const e=E[k];h+=F.has(k)?'<button class="je" data-id="'+k+'">'+e.n+' · '+e.a+(QZ[k]=='c'?' ✓':'')+'</button>':'<div class="jh">??? · '+HINT[e.m]+'</div>'})}
+return h+'<br><button id="jc">Copy summary</button> <button id="jz">Reset progress</button><small>Saved on this device only. ★ = every organism in that era found.</small>'}
+function openJ(s){const d=$('#jr');if(s===undefined)s=d.style.display=='none';if(s){clearInput();d.innerHTML=jhtml();d.style.display='block'}else d.style.display='none'}
+$('#hj').onclick=function(){openJ()};
+$('#jr').addEventListener('click',function(e){const b=e.target.closest('button');if(!b)return;
+if(b.id=='jx')openJ(0);else if(b.className=='je'){openJ(0);showOrg(b.dataset.id)}
+else if(b.id=='jc'){const t='Earth Over Time · Field journal\nRank: '+RK[rankOf(xp)][1]+' ('+xp+' XP)\nFound '+F.size+' of '+NE+':\n'+IDS.filter(function(k){return F.has(k)}).map(function(k){return'- '+E[k].n+' ('+E[k].a+')'+(QZ[k]=='c'?' ✓':'')}).join('\n'),bad=function(){toast('Could not copy. Select the journal text instead.',3000)};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){gold('Summary copied',2000)},bad);else bad()}
+else if(b.id=='jz'&&confirm('Erase all saved progress on this device?')){F.clear();DN.clear();Object.keys(QZ).forEach(function(k){delete QZ[k]});xp=0;ST.last=ST.dd=-99;ST.streak=0;save();openJ(0);ui();markTL();renderDaily();gold('Progress reset',2500)}});
+const cv=$('#c');let ld=null;
+cv.addEventListener('pointerdown',function(e){ld={id:e.pointerId,x:e.clientX,y:e.clientY,m:0};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+cv.addEventListener('pointermove',function(e){if(!ld||e.pointerId!=ld.id)return;const dx=e.clientX-ld.x,dy=e.clientY-ld.y;ld.m+=Math.abs(dx)+Math.abs(dy);ld.x=e.clientX;ld.y=e.clientY;Pl.ty-=dx*.005;Pl.tp=Math.max(-1.4,Math.min(1.4,Pl.tp-dy*.005))});
+cv.addEventListener('pointerup',function(e){if(ld&&e.pointerId==ld.id&&ld.m<8)interact();ld=null});['pointercancel','lostpointercapture'].forEach(function(t){cv.addEventListener(t,function(e){if(ld&&e.pointerId==ld.id)ld=null})});cv.addEventListener('contextmenu',function(e){e.preventDefault()});
+const joy=$('#joy');let jid=null;function jm(e){const r=joy.getBoundingClientRect(),x=(e.clientX-r.left-60)/50,y=(e.clientY-r.top-60)/50,l=Math.hypot(x,y)||1,k=Math.min(l,1)/l;jv=[x*k,y*k];$('#knob').style.transform='translate('+jv[0]*40+'px,'+jv[1]*40+'px)'}
+joy.addEventListener('pointerdown',function(e){jid=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(x){}jm(e)});joy.addEventListener('pointermove',function(e){if(e.pointerId==jid)jm(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(function(t){joy.addEventListener(t,function(e){if(e.pointerId==jid){jid=null;jv=[0,0];$('#knob').style.transform='none'}})});
+$('#bJ').addEventListener('pointerdown',function(){jump=1;jh=1});['pointerup','pointercancel','pointerleave'].forEach(function(t){$('#bJ').addEventListener(t,function(){jh=0})});$('#bU').addEventListener('pointerdown',interact);
+$('#go').onclick=function(){try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&coarse)Promise.resolve(f.call(d)).then(function(){if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape')}).catch(function(){})}catch(e){}$('#start').style.display='none';started=1;go(0)};
+function clearInput(){for(const k in K)K[k]=0;jv=[0,0];jh=0;jid=null;ld=null;$('#knob').style.transform='none'}
+addEventListener('blur',clearInput);document.addEventListener('visibilitychange',function(){if(document.hidden)clearInput()});
+document.addEventListener('gesturestart',function(e){e.preventDefault()});
+document.addEventListener('touchmove',function(e){if(!e.target.closest('#info,#tl,#help,#start'))e.preventDefault()},{passive:false});
+function toggleHelp(s){const d=$('#help');d.style.display=(s===undefined?d.style.display=='none':s)?'block':'none'}
+$('#hq').onclick=function(){toggleHelp()};$('#hx').onclick=function(){toggleHelp(0)};
+/* Graphics presets: resolution scale + view distance. Auto starts high and steps down if frames run slow. */
+let qm='auto';function setQ(m){qm=m;PRm=m=='low'?.8:m=='med'?1.25:(coarse?1.5:2);RC=m=='low'?2:m=='med'?3:(coarse?3:4);try{localStorage.setItem('eot-q',m)}catch(x){}
+document.querySelectorAll('#qs button').forEach(function(b){b.className=b.dataset.q==m?'on':''});rs();setFog(uwPrev);if(Q)manage(false)}
+document.querySelectorAll('#qs button').forEach(function(b){b.onclick=function(){setQ(b.dataset.q)}});
+function setFog(uw){if(!sc.fog)return;sc.fog.near=uw?2:RC*CS*.3;sc.fog.far=uw?RC*CS*.7:RC*CS}
+/* ---------- RADAR ---------- */
+const rx=$('#rd').getContext('2d'),oc=document.createElement('canvas');oc.width=oc.height=48;const ox=oc.getContext('2d'),oi=ox.createImageData(48,48);let msx=0,msz=0,mT=0;
+function mapTerrain(){msx=Pl.x;msz=Pl.z;const d=oi.data;for(let j=0;j<48;j++)for(let i=0;i<48;i++){const h=H(Math.floor(msx+(i-24)*2),Math.floor(msz+(j-24)*2)),t=Math.max(0,Math.min(1,(h-Q.base+4)/Q.amp)),c=h<=Q.sea?sh(Q.wc,.6+.6*t):sh(Q.top,.55+.7*t),k=(j*48+i)*4;d[k]=c>>16&255;d[k+1]=c>>8&255;d[k+2]=c&255;d[k+3]=255}ox.putImageData(oi,0,0)}
+function drawMap(){const k=300/96,Y=Pl.yaw;rx.imageSmoothingEnabled=false;rx.clearRect(0,0,300,300);rx.save();rx.translate(150,150);rx.rotate(Y);rx.translate((msx-Pl.x)*k,(msz-Pl.z)*k);rx.drawImage(oc,-150,-150,300,300);rx.restore();
+rx.save();rx.translate(150,150);rx.fillStyle='rgba(255,255,255,.16)';rx.beginPath();rx.moveTo(0,0);rx.arc(0,0,140,-Math.PI/2-.6,-Math.PI/2+.6);rx.closePath();rx.fill();
+EN.forEach(function(en){const dx=en.x-Pl.x,dz=en.z-Pl.z;let px=(dx*Math.cos(Y)-dz*Math.sin(Y))*k,py=(dx*Math.sin(Y)+dz*Math.cos(Y))*k;const l=Math.hypot(px,py);if(l>134){px*=134/l;py*=134/l}rx.fillStyle='#000';rx.beginPath();rx.arc(px,py,7,0,6.3);rx.fill();rx.fillStyle=F.has(en.g.userData.id)?'#9fb0c0':'#f2c14e';rx.beginPath();rx.arc(px,py,5,0,6.3);rx.fill()});
+rx.strokeStyle='rgba(0,0,0,.45)';rx.lineWidth=8;rx.beginPath();rx.arc(0,0,146,0,6.3);rx.stroke();
+rx.fillStyle='#e0452f';rx.beginPath();rx.arc(Math.sin(Y)*126,-Math.cos(Y)*126,11,0,6.3);rx.fill();rx.fillStyle='#fff';rx.font='bold 15px sans-serif';rx.textAlign='center';rx.fillText('N',Math.sin(Y)*126,-Math.cos(Y)*126+5);
+rx.fillStyle='#fff';rx.strokeStyle='#000';rx.lineWidth=3;rx.beginPath();rx.moveTo(0,-13);rx.lineTo(9,10);rx.lineTo(0,5);rx.lineTo(-9,10);rx.closePath();rx.stroke();rx.fill();rx.restore()}
+/* ---------- LOOP ---------- */
+function canGo(x,z,inB){return ground(x,z)-Pl.y<=1.1&&(inB||!blocked(x,z,.45))}
+const clock=new T3.Clock();let T=0,uwPrev=null;
+function loop(){requestAnimationFrame(loop);if(lost||document.hidden)return;const dt=Math.min(clock.getDelta(),.05);T+=dt;if(busy){tw+=dt;const k=Math.min(tw/1.4,1);$('#fx').textContent=fmt(fromA+(toA-fromA)*k*k*(3-2*k));if(tw>.6&&tgt!=cur)load(tgt);if(tw>1.4&&(CHs.size>=(2*RC-1)*(2*RC-1)||tw>8)){$('#fx').style.opacity=0;busy=0}}
+if(!Q){R.render(sc,cam);return}
+fa+=dt;fn++;if(fa>2.5){if(qm=='auto'&&!busy&&fa/fn>.028&&CHs.size>=Math.pow(2*RC+1,2)-6){if(PRm>.8){PRm=Math.max(.8,PRm-.35);rs()}else if(RC>2){RC--;setFog(uwPrev)}}fa=0;fn=0}
+Pl.ty+=((K.ArrowLeft?1:0)-(K.ArrowRight?1:0))*dt*2.2;Pl.yaw+=(Pl.ty-Pl.yaw)*(1-Math.exp(-dt*28));Pl.pit+=(Pl.tp-Pl.pit)*(1-Math.exp(-dt*28));
+const run=K.ShiftLeft||K.ShiftRight?9:4.5,fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-jv[1],st=(K.KeyD?1:0)-(K.KeyA?1:0)+jv[0],sy=Math.sin(Pl.yaw),cy=Math.cos(Pl.yaw),len=Math.hypot(fw,st),kk=len>1?1/len:1,tvx=busy?0:(-sy*fw+cy*st)*kk*run,tvz=busy?0:(-cy*fw-sy*st)*kk*run,ac=1-Math.exp(-dt*(Pl.g?12:4));
+Pl.vx+=(tvx-Pl.vx)*ac;Pl.vz+=(tvz-Pl.vz)*ac;const nx=Pl.x+Pl.vx*dt,nz=Pl.z+Pl.vz*dt;
+const inB=blocked(Pl.x,Pl.z,.45);/* if already overlapping a plant, allow walking out */if(canGo(nx,nz,inB)){Pl.x=nx;Pl.z=nz}else if(canGo(nx,Pl.z,inB)){Pl.x=nx;Pl.vz=0}else if(canGo(Pl.x,nz,inB)){Pl.z=nz;Pl.vx=0}else{Pl.vx=Pl.vz=0}
+const g=ground(Pl.x,Pl.z),held=K.Space||jh;Pl.g=Pl.y<=g+.05&&Pl.vy<=0;Pl.coy=Pl.g?.12:Pl.coy-dt;Pl.buf=(K.Space||jump)?.12:Pl.buf-dt;jump=0;
+if(Pl.buf>0&&Pl.coy>0){Pl.vy=8.4;Pl.buf=0;Pl.coy=0;Pl.g=false}if(!held&&Pl.vy>0)Pl.vy-=30*dt;
+const wasG=Pl.g;Pl.vy-=(Pl.vy>0?22:34)*dt;Pl.y+=Pl.vy*dt;if(Pl.y<=g&&Pl.vy<=0){Pl.y=g;Pl.vy=0;Pl.g=true}else if(wasG&&Pl.vy<=0&&Pl.y-g<.5){Pl.y=g;Pl.vy=0;Pl.g=true}
+Pl.cy+=(Pl.y-Pl.cy)*(1-Math.exp(-dt*(Pl.g?16:32)));const spd=Math.hypot(Pl.vx,Pl.vz),tf=70+Math.max(0,Math.min(6,(spd-4.5)*1.4));if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*(1-Math.exp(-dt*6));cam.updateProjectionMatrix()}
+cam.position.set(Pl.x,Pl.cy+1.7+(Pl.g?Math.sin(T*10)*.03*Math.min(1,spd/4.5):0),Pl.z);cam.rotation.set(Pl.pit,Pl.yaw,0);manage(false);
+const uw=cam.position.y<Q.sea+.9;if(uw!==uwPrev){uwPrev=uw;const col=uw?Q.wc:Q.sky;sc.background.setHex(col);sc.fog.color.setHex(col);setFog(uw)}
+dome.visible=!uw;dome.position.copy(cam.position);wt.offset.set(T*.01,T*.007);wat.position.set(Pl.x,Q.sea+.9,Pl.z);
+if(Q.cl){for(let i=0;i<28;i++){dummy.position.set(Pl.x+((cp[i][0]+T*3-Pl.x+180)%360+360)%360-180,90,Pl.z+((cp[i][1]-Pl.z+180)%360+360)%360-180);dummy.updateMatrix();cloudG.setMatrixAt(i,dummy.matrix)}cloudG.instanceMatrix.needsUpdate=true}
+const wx=WX[cur];pm.visible=!!wx;if(wx){pm.material.color.setHex(wx[1]);for(let i=0;i<260;i++){const o=po[i];o[1]=((o[1]+wx[3]*dt)%24+24)%24;dummy.position.set(Pl.x+((o[0]-Pl.x+20)%40+40)%40-20,Pl.y-2+o[1],Pl.z+((o[2]-Pl.z+20)%40+40)%40-20);dummy.scale.set(wx[0]=='r'?.025:wx[2],wx[0]=='r'?.7:wx[2],wx[0]=='r'?.025:wx[2]);dummy.updateMatrix();pm.setMatrixAt(i,dummy.matrix)}dummy.scale.set(1,1,1);pm.instanceMatrix.needsUpdate=true}
+EN.forEach(function(en){const e=en.e;let h=H(Math.floor(en.x),Math.floor(en.z));
+if(e.m!='static'){en.hd+=Math.sin(T*.4+en.ph)*dt*.5;const nx=en.x+Math.sin(en.hd)*e.sp*dt,nz=en.z+Math.cos(en.hd)*e.sp*dt,nh=H(Math.floor(nx),Math.floor(nz));if(e.m=='fly'||(habOK(e,nx,nz)&&(e.m=='swim'||Math.abs(nh-h)<=2))){en.x=nx;en.z=nz;h=nh}else en.hd+=2.4}
+en.x=Pl.x+((en.x-Pl.x+90)%180+180)%180-90;en.z=Pl.z+((en.z-Pl.z+90)%180+180)%180-90;
+if(T>en.rt&&!habOK(e,en.x,en.z)){en.rt=T+1;const sp=pickSpot(e,55,88);if(sp){en.x=sp[0];en.z=sp[1]}}h=H(Math.floor(en.x),Math.floor(en.z));
+const y=e.m=='swim'?Math.min(Q.sea-1,h+3+Math.sin(T*.6+en.ph)*1.5):e.m=='fly'?Math.max(h,Q.sea)+e.alt*(.8+.4*((en.ph*7)%1))+Math.sin(T*.7+en.ph)*(e.alt>5?1.5:.4):ground(en.x,en.z);
+en.g.position.set(en.x,y-.25*e.s,en.z);en.g.rotation.y=en.hd;const d=Math.hypot(en.x-Pl.x,en.z-Pl.z);en.g.visible=d<110;en.sh.position.set(en.x,ground(en.x,en.z)+.06,en.z);en.sh.scale.setScalar(en.r);en.sh.visible=d<110&&e.m!='swim';
+if(d<60)en.parts.forEach(function(p){if(p.t=='l')p.m.rotation.x=Math.sin(T*e.sp*1.8*(e.s<.1?4:1)+p.ph)*.6;else if(p.t=='t')p.m.rotation.y=Math.sin(T*2+en.ph)*.25;else if(p.t=='h')p.m.rotation.x=Math.sin(T*.8+en.ph)*.08;else if(p.t=='w')p.m.rotation.z=Math.sin(T*(e.m=='fly'?14:4)+en.ph)*.5*p.ph})});
+mT-=dt;if(mT<0||Math.hypot(Pl.x-msx,Pl.z-msz)>6){mT=.5;mapTerrain()}drawMap();
+nrT-=dt;if(nrT<0){nrT=.4;let best=null,bd=1e9;EN.forEach(function(en){const d=Math.hypot(en.x-Pl.x,en.z-Pl.z)*(F.has(en.g.userData.id)?1.8:1);if(d<bd){bd=d;best=en}});if(best){const dx=best.x-Pl.x,dz=best.z-Pl.z,dot=-dx*Math.sin(Pl.yaw)-dz*Math.cos(Pl.yaw),rx=dx*Math.cos(Pl.yaw)-dz*Math.sin(Pl.yaw);$('#nr').textContent='Nearby: '+best.e.n+' · '+Math.round(Math.hypot(dx,dz))+' m '+'↑↗→↘↓↙←↖'[((Math.round(Math.atan2(rx,dot)/(Math.PI/4))%8)+8)%8]}$('#nr').style.display=best?'block':'none'}
+R.render(sc,cam)}
+if(window.__EDBG)window.__EDBG({entGeo:entGeo,MAT:MAT,stamp:stamp,faces:faces,hs:hs,setEra:function(n){Q=P.find(function(p){return p.n==n})},showOrg:showOrg,askQ:askQ,answerQ:answerQ,QZ:QZ,QD:QD,EV:EV,IDS:IDS,get xp(){return xp},R:R,load:load,P:P,E:E,Pl:Pl,go:go,interact:interact,CHs:CHs,EN:EN,H:H,blocked:blocked,chunk:chunk,K:K,F:F,get Q(){return Q},get busy(){return busy},get RC(){return RC}});
+let sq='auto';try{sq=localStorage.getItem('eot-q')||'auto'}catch(x){}setQ(/^(auto|low|med|high)$/.test(sq)?sq:'auto');
+renderDaily();markTL();$('#go').disabled=false;$('#go').textContent='Enter the time machine';$('#ls').textContent='';
+loop();
+})();
+</script></body></html>
