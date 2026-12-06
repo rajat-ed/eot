@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#01030a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Origin of the Earth — Four Historical Hypotheses in 3D</title>
+<style>
+:root{--bg:#01030a;--panel:rgba(9,13,24,.76);--line:rgba(255,255,255,.14);--tx:#eef2f8;--mu:#94a3b8;--ac:#ffb454;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--tx);font:13.5px/1.42 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.glass{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* Left-docked minimal HUD panel */
+.hud{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:min(305px,calc(100vw - 114px));z-index:5;pointer-events:none}
+.card{pointer-events:auto;border-radius:10px;padding:11px 14px;text-align:left;transition:opacity .25s}
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.navbtns{display:flex;align-items:center;gap:5px}
+.arrow{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);font-size:17px;line-height:1;color:var(--mu);display:grid;place-items:center;transition:.18s}
+.arrow:hover,.arrow:active{color:var(--tx);border-color:rgba(255,255,255,.4)}
+.dots{display:flex;gap:6px;align-items:center}
+.dots button{width:18px;height:14px;position:relative;padding:0;display:flex;align-items:center}
+.dots button::after{content:"";width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.24);transition:.25s}
+.dots button.on{width:26px}
+.dots button.on::after{background:var(--ac)}
+.eyebrow{font:600 10px var(--mono);letter-spacing:.12em;color:var(--ac);text-transform:uppercase}
+.card h1{font-size:16px;font-weight:650;margin:2px 0 5px;letter-spacing:-.01em}
+.card p{font-size:12px;color:var(--mu);line-height:1.45}
+.card.collapsed p,.card.collapsed .phasebox{display:none}
+.card.collapsed .navrow{margin-bottom:4px}
+.phasebox{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);display:flex;align-items:flex-start;gap:7px}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--ac);margin-top:5px;flex:none;box-shadow:0 0 8px var(--ac)}
+#phase{font-size:12px;font-weight:500;color:var(--tx);line-height:1.38}
+
+/* Top-right utility toggles (Audio Mute + Fullscreen) */
+.topright{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;z-index:5}
+.iconbtn{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:var(--mu);transition:.18s}
+.iconbtn:hover,.iconbtn:active{color:var(--tx);border-color:var(--ac)}
+.iconbtn.active{color:var(--ac);border-color:rgba(255,180,84,.4)}
+.iconbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#fs.hidden{display:none}
+
+/* Slim bottom playback bar */
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(680px,calc(100% - 24px));border-radius:10px;padding:7px 12px;z-index:5}
+.row{display:flex;align-items:center;gap:12px}
+#play{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);flex:none;display:grid;place-items:center}
+#play:hover,#play:active{border-color:var(--ac)}
+#play svg{width:14px;height:14px;fill:currentColor}
+.scrub{position:relative;flex:1;height:34px;display:flex;align-items:center}
+.ticks{position:absolute;left:0;right:0;top:50%;height:0;pointer-events:none}
+.ticks b{position:absolute;top:-8px;width:1px;height:16px;background:rgba(255,255,255,.28)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;position:relative;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--ac) var(--p,0%),rgba(255,255,255,.2) var(--p,0%));border-radius:2px}
+input[type=range]::-moz-range-track{height:3px;background:rgba(255,255,255,.2);border-radius:2px}
+input[type=range]::-moz-range-progress{height:3px;background:var(--ac);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-6px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 4px rgba(255,180,84,.25)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 4px rgba(255,180,84,.25)}
+#clock{font:11.5px var(--mono);color:var(--mu);min-width:84px;text-align:right;white-space:nowrap}
+.speed{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
+.speed button{padding:6px 8px;font:600 11px var(--mono);color:var(--mu);border-right:1px solid var(--line)}
+.speed button:last-child{border:0}.speed button:hover{color:var(--tx)}
+.speed button[aria-pressed=true]{background:var(--ac);color:#10131c}
+
+/* Bottom-right subtle credit */
+.credit{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));font:500 11px var(--mono);color:rgba(238,242,248,.48);letter-spacing:.03em;pointer-events:none;z-index:5;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+@media(max-width:1080px){.credit{bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}}
+
+/* Coarse pointer (touchscreens: phones & tablets) */
+@media(pointer:coarse){
+  .arrow{width:34px;height:34px}
+  .iconbtn{width:42px;height:42px}
+  #play{width:40px;height:40px}
+  .speed button{padding:8px 9px}
+  input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7.5px}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px}
+}
+
+/* Portrait / narrow mobile screens */
+@media(max-width:680px){
+  .hud{width:min(285px,calc(100vw - 112px))}
+  .card{padding:9px 12px}
+  .card h1{font-size:14.5px}
+  .card p{display:none}
+  .phasebox{margin-top:6px;padding-top:6px}
+  #phase{font-size:11.5px}
+  .bar{padding:7px 10px}
+  .row{flex-wrap:wrap;gap:6px 10px}
+  .scrub{order:3;flex-basis:100%;height:28px}
+  #clock{margin-left:auto;font-size:11px;min-width:76px}
+  .credit{bottom:max(102px,calc(env(safe-area-inset-bottom) + 92px));font-size:10px}
+}
+
+/* Landscape mobile phones (short viewport height) */
+@media(max-height:480px) and (orientation:landscape){
+  .hud{width:min(265px,42vw)}
+  .card{padding:7px 10px}
+  .card p{display:none}
+  .card h1{font-size:14px;margin:1px 0 3px}
+  .phasebox{margin-top:5px;padding-top:5px}
+  #phase{font-size:11px}
+  .bar{padding:5px 10px;width:min(640px,calc(100% - 24px))}
+  .row{flex-wrap:nowrap;gap:10px}
+  .scrub{order:0;flex-basis:auto;height:28px}
+  .credit{bottom:max(54px,calc(env(safe-area-inset-bottom) + 46px));font-size:10px}
+}
+
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s;z-index:8}#fade.on{opacity:1}
+#err{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:24px;z-index:9}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" role="img" aria-label="Interactive 3D simulation. Drag to orbit, scroll or pinch to zoom, double-click to reset the view."></canvas>
+<div class="hud">
+  <div class="card glass" id="card" aria-live="polite">
+    <div class="navrow">
+      <div class="dots" id="dots" role="tablist" aria-label="Hypotheses"></div>
+      <div class="navbtns">
+        <button class="arrow" id="prev" aria-label="Previous hypothesis">&#8249;</button>
+        <button class="arrow" id="next" aria-label="Next hypothesis">&#8250;</button>
+        <button class="arrow" id="toggleCard" aria-label="Collapse or expand notes" title="Toggle notes">&#8722;</button>
+      </div>
+    </div>
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="desc"></p>
+    <div class="phasebox"><span class="pulse"></span><div id="phase"></div></div>
+  </div>
+</div>
+<div class="topright">
+  <button class="glass iconbtn" id="mute" aria-label="Mute audio" title="Mute / Unmute (M)"></button>
+  <button class="glass iconbtn" id="fs" aria-label="Enter fullscreen" title="Fullscreen (F)"></button>
+</div>
+<audio id="bgm" src="audio.mp3" loop preload="auto"></audio>
+<div class="bar glass">
+  <div class="row">
+    <button id="play" aria-label="Pause"></button>
+    <div class="scrub"><div class="ticks" id="ticks"></div><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Timeline position"></div>
+    <div id="clock">00:00 / 01:30</div>
+    <div class="speed" role="group" aria-label="Simulation speed" id="speed"></div>
+  </div>
+</div>
+<div class="credit">Designed for Grade 8 by Rajat</div>
+<div id="fade"></div>
+<div id="err" class="glass"><div><h1 style="font-size:18px">3D engine failed to load</h1><p style="color:var(--mu);margin-top:6px">This page loads three.js from cdnjs. Check your connection and reload.</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+/* ============ 1. PURE MATH (no rendering dependencies) ============ */
+const TAU = Math.PI * 2, D2R = Math.PI / 180;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerpAng = (a, b, t) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * t; };
+const YEAR = 20;                       // seconds of simulation per Earth year
+const RSUN = 3;                        // Sun radius, scene units
+const AU2SIM = a => 11 * Math.pow(a, 0.62);   // compressed distance scale; orbital periods stay exact (P ∝ a^1.5)
+
+// J2000 elements (Standish): a[AU], e, i, Ω, ϖ, L0 [deg]; display radius, axial tilt [deg], visual spin [rad/s]
+const PLANETS = [
+ {n:"Mercury",a:.38710,e:.20563,i:7.005,O:48.331,w:77.456,L:252.251,r:.45,tilt:.03,spin:.05},
+ {n:"Venus",a:.72333,e:.00677,i:3.395,O:76.680,w:131.533,L:181.980,r:.85,tilt:177.4,spin:-.02},
+ {n:"Earth",a:1.00000,e:.01671,i:0,O:0,w:102.937,L:100.464,r:.9,tilt:23.44,spin:.6},
+ {n:"Mars",a:1.52368,e:.09340,i:1.850,O:49.558,w:336.060,L:355.453,r:.6,tilt:25.19,spin:.58},
+ {n:"Jupiter",a:5.20260,e:.04849,i:1.303,O:100.464,w:14.331,L:34.351,r:2.3,tilt:3.13,spin:1.5},
+ {n:"Saturn",a:9.55491,e:.05551,i:2.489,O:113.665,w:93.057,L:50.077,r:1.9,tilt:26.73,spin:1.4},
+ {n:"Uranus",a:19.2184,e:.04630,i:.773,O:74.006,w:173.005,L:314.055,r:1.4,tilt:97.77,spin:-.9},
+ {n:"Neptune",a:30.1104,e:.00899,i:1.770,O:131.784,w:48.123,L:304.349,r:1.35,tilt:28.32,spin:.9},
+ {n:"Pluto",a:39.4821,e:.24883,i:17.140,O:110.299,w:224.067,L:238.929,r:.4,tilt:122.5,spin:-.12}   // dwarf planet today; the textbook counts it as a planet
+];
+function prep(p) {
+  const O = p.O * D2R, w = (p.w - p.O) * D2R, i = p.i * D2R;
+  const cO = Math.cos(O), sO = Math.sin(O), cw = Math.cos(w), sw = Math.sin(w), ci = Math.cos(i), si = Math.sin(i);
+  p.P = [cO*cw - sO*sw*ci, sO*cw + cO*sw*ci, sw*si];
+  p.Q = [-cO*sw - sO*cw*ci, -sO*sw + cO*cw*ci, cw*si];
+  p.as = AU2SIM(p.a); p.b = Math.sqrt(1 - p.e * p.e);
+  p.M0 = (p.L - p.w) * D2R; p.nm = TAU / (YEAR * Math.pow(p.a, 1.5));
+}
+PLANETS.forEach(prep);
+function keplerPos(p, M, o) {          // solves Kepler's equation; ecliptic z → scene y
+  M -= TAU * Math.floor((M + Math.PI) / TAU);
+  let E = p.e < .8 ? M : Math.PI * (M < 0 ? -1 : 1);
+  for (let k = 0; k < 8; k++) E -= (E - p.e * Math.sin(E) - M) / (1 - p.e * Math.cos(E));
+  const x = p.as * (Math.cos(E) - p.e), y = p.as * p.b * Math.sin(E);
+  o.x = x*p.P[0] + y*p.Q[0]; o.y = x*p.P[2] + y*p.Q[2]; o.z = -(x*p.P[1] + y*p.Q[1]); return o;
+}
+// Hyperbolic flyby, periapsis at tau = 0
+function makeFly(mu, q, e) { const a = q / (e - 1); return { q, e, a, b: a*Math.sqrt(e*e - 1), n: Math.sqrt(mu / (a*a*a)) }; }
+function flyPos(f, tau, yaw, incl, o) {
+  const M = f.n * tau; let H = Math.asinh(M / f.e);
+  for (let k = 0; k < 14; k++) H -= (f.e*Math.sinh(H) - H - M) / (f.e*Math.cosh(H) - 1);
+  const X = f.a * (f.e - Math.cosh(H)), Y = f.b * Math.sinh(H), Zh = Y * Math.cos(incl);
+  o.x = X*Math.cos(yaw) + Zh*Math.sin(yaw); o.z = -X*Math.sin(yaw) + Zh*Math.cos(yaw); o.y = Y * Math.sin(incl); return o;
+}
+function flyTime(f, r) { const H = Math.acosh(Math.max(1, (r / f.a + 1) / f.e)); return (f.e*Math.sinh(H) - H) / f.n; }
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash3 = (x, y, z) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+function noise3(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), fx = x - xi, fy = y - yi, fz = z - zi;
+  const u = fx*fx*(3 - 2*fx), v = fy*fy*(3 - 2*fy), w = fz*fz*(3 - 2*fz), h = (a, b, c) => hash3(xi + a, yi + b, zi + c);
+  return lerp(lerp(lerp(h(0,0,0), h(1,0,0), u), lerp(h(0,1,0), h(1,1,0), u), v), lerp(lerp(h(0,0,1), h(1,0,1), u), lerp(h(0,1,1), h(1,1,1), u), v), w);
+}
+function fbm(x, y, z, o = 5) { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * noise3(x, y, z); x *= 2.03; y *= 2.03; z *= 2.03; a *= .5; } return s; }
+
+if (typeof THREE === "undefined") {
+  if (typeof document !== "undefined") document.getElementById("err").style.display = "grid";
+} else (function main() {
+/* ============ 2. RENDERER, CAMERA, CONTROLS ============ */
+const canvas = document.getElementById("gl");
+const isCoarse = matchMedia("(pointer: coarse)").matches;
+const lowCores = (navigator.hardwareConcurrency || 4) <= 4;
+const isLowTier = isCoarse || lowCores || Math.min(innerWidth, innerHeight) < 600;
+const TEX_W = isLowTier ? 256 : 512, TEX_H = isLowTier ? 128 : 256;
+const SPH_SEG = isLowTier ? [32, 22] : [48, 32];
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isLowTier || (devicePixelRatio || 1) < 2, powerPreference: "high-performance" });
+let maxDpr = isLowTier ? 1.5 : 2;
+let curDpr = Math.min(devicePixelRatio || 1, maxDpr);
+renderer.setPixelRatio(curDpr);
+renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, .1, 9000);
+const cam = { az: .6, el: .5, d: 245, taz: .6, tel: .5, td: 245, idle: 0 };
+function aspectZoom(d) {
+  const asp = innerWidth / Math.max(1, innerHeight);
+  return asp < 1 ? d / Math.max(.64, asp) : d;
+}
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(curDpr);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h);
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize);
+addEventListener("orientationchange", () => setTimeout(resize, 120));
+resize();
+function setCam(c) { cam.taz = c[0]; cam.tel = c[1]; cam.td = aspectZoom(c[2]); }
+const ptr = new Map(); let pinch = 0, reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+canvas.addEventListener("pointerdown", e => { ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.setPointerCapture(e.pointerId); cam.idle = 0; if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
+canvas.addEventListener("pointermove", e => {
+  const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; cam.idle = 0;
+  if (ptr.size === 1) { cam.taz -= dx * .006; cam.tel = clamp(cam.tel + dy * .006, -1.5, 1.5); }
+  else if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch > 0) cam.td = clamp(cam.td * pinch / Math.max(1, d), 30, 700); pinch = d; }
+});
+const endPtr = e => { ptr.delete(e.pointerId); pinch = 0; };
+canvas.addEventListener("pointerup", endPtr); canvas.addEventListener("pointercancel", endPtr);
+canvas.addEventListener("wheel", e => { e.preventDefault(); cam.idle = 0; cam.td = clamp(cam.td * Math.exp(e.deltaY * (e.deltaMode ? 16 : 1) * .0012), 30, 700); }, { passive: false });
+canvas.addEventListener("dblclick", () => setCam(H.cam));
+
+/* ============ 3. PROCEDURAL TEXTURES (seamless, sampled on the sphere) ============ */
+function sphereTex(fn, w = TEX_W, h = TEX_H) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"), im = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) { const lat = (y / (h - 1) - .5) * Math.PI, cl = Math.cos(lat), sl = Math.sin(lat);
+    for (let x = 0; x < w; x++) { const lon = x / w * TAU, o = fn(cl*Math.cos(lon), sl, cl*Math.sin(lon), lat), k = 4 * (y * w + x);
+      im.data[k] = o[0]; im.data[k+1] = o[1]; im.data[k+2] = o[2]; im.data[k+3] = o[3] === undefined ? 255 : o[3]; } }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+}
+const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const bands = (p, y, f, w, pal) => { const v = .5 + .5*Math.sin(y*f + w*fbm(p[0]*2, y*5, p[2]*2)); return mix3(pal[0], pal[1], v); };
+const TEX = {
+  sun: () => sphereTex((x, y, z) => { const n = fbm(x*7, y*7, z*7, 5), s = .55 + .6*n; return [255*Math.min(1, s*1.1), 190*s, 70*s*s]; }),
+  mercury: () => sphereTex((x, y, z) => { const n = fbm(x*5, y*5, z*5, 6), c = Math.pow(noise3(x*14, y*14, z*14), 6); const v = 105 + 80*n - 50*c; return [v, v*.96, v*.9]; }),
+  venus: () => sphereTex((x, y, z, lat) => bands([x, y, z], lat, 9, 3.5, [[236, 204, 140], [201, 160, 96]])),
+  earth: () => sphereTex((x, y, z, lat) => { const h = fbm(x*2.1 + 3, y*2.1, z*2.1, 6); const ice = Math.abs(lat) > 1.28 - .1*fbm(x*6, y*6, z*6, 3);
+    if (ice) return [236, 242, 248]; if (h > .52) { const d = Math.abs(lat) < .5 ? 1 : .4; return mix3([46, 98, 48], [150, 126, 78], clamp((h - .52)*4 + (1 - d)*.5)); }
+    return mix3([8, 28, 78], [22, 82, 150], clamp(h*1.8 - .4)); }),
+  clouds: () => sphereTex((x, y, z) => { const n = fbm(x*3.2 + 9, y*5, z*3.2, 6); return [255, 255, 255, 255*clamp((n - .46)*4.2)*.9]; }),
+  mars: () => sphereTex((x, y, z, lat) => { const n = fbm(x*4, y*4, z*4, 6); if (Math.abs(lat) > 1.36) return [240, 238, 236]; return mix3([140, 62, 32], [206, 120, 70], n*1.3 - .1).map(v => v * (n < .4 ? .72 : 1)); }),
+  jupiter: () => sphereTex((x, y, z, lat) => bands([x, y, z], lat, 22, 4.2, [[226, 204, 172], [150, 96, 62]])),
+  saturn: () => sphereTex((x, y, z, lat) => bands([x, y, z], lat, 17, 1.6, [[234, 216, 164], [192, 164, 108]])),
+  uranus: () => sphereTex((x, y, z, lat) => mix3([150, 214, 222], [124, 190, 206], .5 + .5*Math.sin(lat*8) * .4 + .2*fbm(x*3, y*3, z*3, 3))),
+  neptune: () => sphereTex((x, y, z, lat) => bands([x, y, z], lat, 11, 2.6, [[62, 100, 226], [32, 58, 170]])),
+  pluto: () => sphereTex((x, y, z) => { const n = fbm(x*3, y*3, z*3, 5), h = Math.exp(-(Math.pow(x - .5, 2) + Math.pow(z + .6, 2))*5); return mix3([150, 112, 88], [226, 208, 186], clamp(n*1.4 - .2 + h*.8)); }),
+  moon: () => sphereTex((x, y, z) => { const v = 120 + 90*fbm(x*6, y*6, z*6, 6) - 60*Math.pow(noise3(x*16, y*16, z*16), 6); return [v, v, v*.97]; })
+};
+function glowTex(stops) { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  stops.forEach(s => r.addColorStop(s[0], s[1])); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
+const T_SOFT = glowTex([[0, "rgba(255,255,255,1)"], [.25, "rgba(255,255,255,.55)"], [1, "rgba(255,255,255,0)"]]);
+const T_CLOUD = glowTex([[0, "rgba(255,255,255,.45)"], [.32, "rgba(255,255,255,.22)"], [.68, "rgba(255,255,255,.06)"], [1, "rgba(255,255,255,0)"]]);
+const T_SUNGLOW = glowTex([[0, "rgba(255,236,190,1)"], [.18, "rgba(255,176,70,.55)"], [.5, "rgba(255,110,30,.12)"], [1, "rgba(255,80,10,0)"]]);
+const T_RING = (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 1; const g = c.getContext("2d"), r = rng(7);
+  for (let x = 0; x < 256; x++) { const u = x / 255, gap = (u > .46 && u < .52) ? .05 : 1, a = (u < .08 ? u / .08 : 1) * gap * (.55 + .45*Math.sin(u*90 + 3*r()) ) * .9; g.fillStyle = `rgba(${200 + 30*u|0},${180 + 20*u|0},${140},${clamp(a)})`; g.fillRect(x, 0, 1, 1); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+
+/* ============ 4. SCENE OBJECTS ============ */
+// Stars at infinity + faint galactic band
+(() => { const n = isLowTier ? 2400 : 4200, p = new Float32Array(n*3), c = new Float32Array(n*3), r = rng(11), pal = [[.6,.69,1],[.79,.84,1],[1,.96,.92],[1,.82,.63]];
+  for (let i = 0; i < n; i++) { const band = i > 3000, th = r()*TAU; let y = band ? (r() - .5) * .22 : 2*r() - 1, rr = Math.sqrt(1 - y*y); if (band) { const tilt = .9; const yy = y, xx = Math.cos(th), zz = Math.sin(th); p[3*i] = 4000*xx; p[3*i+1] = 4000*(yy*Math.cos(tilt) + zz*Math.sin(tilt)*.35); p[3*i+2] = 4000*(zz*Math.cos(tilt) - yy*Math.sin(tilt)); }
+    else { p[3*i] = 4000*rr*Math.cos(th); p[3*i+1] = 4000*y; p[3*i+2] = 4000*rr*Math.sin(th); }
+    const k = pal[r()*4|0], b = band ? .25 + .25*r() : .3 + .7*Math.pow(r(), 3); c[3*i] = k[0]*b; c[3*i+1] = k[1]*b; c[3*i+2] = k[2]*b; }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("color", new THREE.BufferAttribute(c, 3));
+  const s = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.8, sizeAttenuation: false, vertexColors: true, depthWrite: false, toneMapped: false })); s.frustumCulled = false; scene.add(s); })();
+
+scene.add(new THREE.AmbientLight(0x1a2236, .5));
+const sunLight = new THREE.PointLight(0xfff1dc, 2.4, 0, 0); scene.add(sunLight);
+const sun = new THREE.Mesh(new THREE.SphereGeometry(RSUN, isLowTier ? 40 : 64, isLowTier ? 28 : 48), new THREE.MeshBasicMaterial({ map: TEX.sun(), toneMapped: false })); scene.add(sun);
+const sunGlow = [[16, 1], [34, .5], [80, .22]].map(([s, o]) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: T_SUNGLOW, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: o, toneMapped: false })); m.userData = { s, o }; scene.add(m); return m; });
+
+const PL = PLANETS.map(p => {
+  const pivot = new THREE.Group(), tiltG = new THREE.Group(); tiltG.rotation.z = p.tilt * D2R; pivot.add(tiltG);
+  const mat = new THREE.MeshStandardMaterial({ map: TEX[p.n.toLowerCase()](), roughness: 1, metalness: 0 });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(p.r, SPH_SEG[0], SPH_SEG[1]), mat); tiltG.add(mesh);
+  const o = { p, pivot, mesh, tmp: { x: 0, y: 0, z: 0 } };
+  if (p.n === "Earth") { o.clouds = new THREE.Mesh(new THREE.SphereGeometry(p.r*1.014, SPH_SEG[0], SPH_SEG[1]), new THREE.MeshStandardMaterial({ map: TEX.clouds(), transparent: true, roughness: 1, depthWrite: false })); tiltG.add(o.clouds);
+    o.moon = new THREE.Mesh(new THREE.SphereGeometry(.25, 24, 16), new THREE.MeshStandardMaterial({ map: TEX.moon(), roughness: 1 })); pivot.add(o.moon); }
+  if (p.n === "Saturn") { const rg = new THREE.RingGeometry(p.r*1.25, p.r*2.35, 160, 1), pos = rg.attributes.position, uv = rg.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (Math.hypot(pos.getX(i), pos.getY(i)) - p.r*1.25) / (p.r*1.1), .5);
+    const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ map: T_RING, side: THREE.DoubleSide, transparent: true, depthWrite: false })); ring.rotation.x = Math.PI / 2; tiltG.add(ring); }
+  if (p.n === "Jupiter") { o.io = [0, 1, 2].map(k => { const m = new THREE.Mesh(new THREE.SphereGeometry(.18, 16, 12), new THREE.MeshStandardMaterial({ map: TEX.moon(), roughness: 1 })); pivot.add(m); return m; }); }
+  const pts = []; const q = { x: 0, y: 0, z: 0 }; for (let i = 0; i <= 256; i++) { keplerPos(p, i / 256 * TAU, q); pts.push(new THREE.Vector3(q.x, q.y, q.z)); }
+  o.orbit = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x5f86c4, transparent: true, opacity: 0, depthWrite: false })); scene.add(o.orbit); scene.add(pivot); return o; });
+
+// Actors: comet / companion star / passing star
+const comet = new THREE.Mesh((() => { const g = new THREE.IcosahedronGeometry(1.5, 4), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .32*(fbm(x*1.6 + 5, y*1.6, z*1.6, 4) - .5); p.setXYZ(i, x*k, y*k*.8, z*k); } g.computeVertexNormals(); return g; })(), new THREE.MeshStandardMaterial({ color: 0xcfd6dd, roughness: .95 }));
+const TAILN = 240, tailG = new THREE.BufferGeometry(); tailG.setAttribute("position", new THREE.BufferAttribute(new Float32Array(TAILN*3), 3)); tailG.setAttribute("color", new THREE.BufferAttribute(new Float32Array(TAILN*3), 3));
+const tail = new THREE.Points(tailG, new THREE.PointsMaterial({ size: 1.6, map: T_SOFT, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false })); tail.frustumCulled = false;
+const starTex = sphereTex((x, y, z) => { const n = fbm(x*7, y*7, z*7, 5), s = .68 + .45*n; const v = Math.min(255, 255*s); return [v, v, v]; });
+const star = new THREE.Mesh(new THREE.SphereGeometry(3.8, SPH_SEG[0], SPH_SEG[1]), new THREE.MeshBasicMaterial({ map: starTex, toneMapped: false }));
+const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: T_SUNGLOW, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); star.add(starGlow);
+const starLight = new THREE.PointLight(0xffffff, 1.4, 0, 0); star.add(starLight);
+const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: T_SUNGLOW, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
+const TRN = 90, trG = new THREE.BufferGeometry(); trG.setAttribute("position", new THREE.BufferAttribute(new Float32Array(TRN*3), 3)); trG.setAttribute("color", new THREE.BufferAttribute(new Float32Array(TRN*3), 3));
+const trail = new THREE.Line(trG, new THREE.LineBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); trail.frustumCulled = false;
+const sunTrG = new THREE.BufferGeometry(); sunTrG.setAttribute("position", new THREE.BufferAttribute(new Float32Array(TRN*3), 3)); sunTrG.setAttribute("color", new THREE.BufferAttribute(new Float32Array(TRN*3), 3));
+const sunTrail = new THREE.Line(sunTrG, new THREE.LineBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); sunTrail.frustumCulled = false;
+const A_BIN = 26, E_BIN = 0.50, P_BIN = 10.0, TPC = 15.0; // t=0: apastron (M=pi), t=5: periastron (M=0), t=10: apastron, t=15: close periastron (M=0)
+const MU_SUN = 1.8 / (1.0 + 1.8), MU_PART = 1.0 / (1.0 + 1.8); // r_sun = MU_SUN * r_rel, r_partner = MU_PART * r_rel
+// Exact elliptical binary orbit rings for both the partner star and the Sun around their shared barycentre (0, 0, 0)
+const makeBinEllipse = (scale, col) => {
+  const pts = [];
+  for (let i = 0; i < 160; i++) {
+    const E = i / 160 * TAU, b = Math.sqrt(1 - E_BIN * E_BIN);
+    const x = scale * A_BIN * (Math.cos(E) - E_BIN), z = scale * A_BIN * b * Math.sin(E);
+    pts.push(new THREE.Vector3(x, z * .05, z));
+  }
+  return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false }));
+};
+const guide = makeBinEllipse(MU_PART, 0x8fb4ff);
+const guideSun = makeBinEllipse(-MU_SUN, 0xffb866);
+const com = new THREE.Mesh(new THREE.OctahedronGeometry(1.1), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0 }));
+[comet, tail, star, flash, trail, sunTrail, guide, guideSun, com].forEach(o => scene.add(o));
+
+// Small bodies (asteroid belt, meteoroids, comets on eccentric orbits)
+const SB = [], NA = isLowTier ? 850 : 1600, NC = 8, TL = isLowTier ? 18 : 26;
+{ const r = rng(21), mk = (a, e, im) => { const p = { a, e, i: (r() - .5)*2*im, O: r()*360, w: r()*360, L: 0 }; prep(p); p.M0 = r()*TAU; return p; };
+  for (let j = 0; j < NA; j++) SB.push(mk(2.1 + 1.2*r(), .22*r()*r(), 8));
+  for (let j = 0; j < NC; j++) SB.push(mk(8 + 12*r(), .72 + .21*r(), 40)); }
+const SBN = NA + NC + NC*TL, sbP = new Float32Array(SBN*3), sbC = new Float32Array(SBN*3), sbG = new THREE.BufferGeometry();
+sbG.setAttribute("position", new THREE.BufferAttribute(sbP, 3).setUsage(THREE.DynamicDrawUsage)); sbG.setAttribute("color", new THREE.BufferAttribute(sbC, 3).setUsage(THREE.DynamicDrawUsage));
+const sbPts = new THREE.Points(sbG, new THREE.PointsMaterial({ size: 1.1, map: T_SOFT, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false })); sbPts.frustumCulled = false; scene.add(sbPts);
+
+// Particle system: volumetric gas clouds + fine dust/rings shared by all hypotheses
+const CNT = [260, 330, 380, 300, 1500, 1200, 720, 700, 220], DUST = 1800, N = CNT.reduce((a, b) => a + b, 0) + DUST;
+const pk = new Int8Array(N), pd = new Float32Array(N), pu = new Float32Array(N), RN = new Float32Array(N*4), bc = new Float32Array(N*3);
+{ const r = rng(5); let i = 0;
+  const col = (k, ra, rb) => {
+    if (k < 0) return ra < .32 ? [1, .68, .35] : ra < .62 ? [.95, .42, .52] : rb < .5 ? [.58, .46, .95] : [.38, .72, 1];
+    return k < 4 ? [1, .68, .36] : k < 6 ? [1, .86, .62] : [.52, .78, 1];
+  };
+  for (let k = -1; k < PLANETS.length; k++) for (let j = 0; j < (k < 0 ? DUST : CNT[k]); j++, i++) {
+    pk[i] = k; pd[i] = (r() - .5) * TAU;
+    for (let m = 0; m < 4; m++) RN[4*i + m] = r();
+    bc.set(col(k, RN[4*i], RN[4*i+1]), 3*i);
+  }
+}
+const posA = new Float32Array(N*3), colA = new Float32Array(N*3), pg = new THREE.BufferGeometry();
+pg.setAttribute("position", new THREE.BufferAttribute(posA, 3).setUsage(THREE.DynamicDrawUsage)); pg.setAttribute("color", new THREE.BufferAttribute(colA, 3).setUsage(THREE.DynamicDrawUsage));
+const parts = new THREE.Points(pg, new THREE.PointsMaterial({ size: 1.5, map: T_SOFT, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false })); parts.frustumCulled = false; scene.add(parts);
+
+// Dedicated volumetric nebula cloud layer (large soft gas puffs for Hypothesis A)
+const NCLOUD = 360, clP = new Float32Array(NCLOUD*3), clC = new Float32Array(NCLOUD*3), clRN = new Float32Array(NCLOUD*4), clBase = new Float32Array(NCLOUD*3);
+{ const r = rng(99);
+  for (let i = 0; i < NCLOUD; i++) {
+    for (let m = 0; m < 4; m++) clRN[4*i + m] = r();
+    const u = Math.pow(clRN[4*i], .72);
+    const c = u < .28 ? [1, .66, .34] : u < .56 ? [.92, .38, .50] : u < .80 ? [.52, .42, .92] : [.32, .68, 1];
+    clBase.set(c, 3*i);
+  }
+}
+const clG = new THREE.BufferGeometry();
+clG.setAttribute("position", new THREE.BufferAttribute(clP, 3).setUsage(THREE.DynamicDrawUsage));
+clG.setAttribute("color", new THREE.BufferAttribute(clC, 3).setUsage(THREE.DynamicDrawUsage));
+const nebClouds = new THREE.Points(clG, new THREE.PointsMaterial({ size: 22, map: T_CLOUD, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
+nebClouds.frustumCulled = false; scene.add(nebClouds);
+
+// Equatorial centrifugal gas ridge + 9 gaseous torus rings for Hypothesis A (Laplace ring ejection)
+const nebRings = PLANETS.map((p, k) => {
+  const segs = 180, pts = [];
+  for (let i = 0; i <= segs; i++) {
+    const a = i / segs * TAU;
+    pts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const col = k < 4 ? 0xffb85c : (k < 6 ? 0xffe09e : 0x7cc4ff);
+  const line = new THREE.LineLoop(geo, new THREE.LineBasicMaterial({ color: col, blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false }));
+  scene.add(line);
+  return line;
+});
+
+/* ============ 5. HYPOTHESES (each is a single deterministic timeline) ============ */
+const fB = makeFly(2200, 2.5, 1.25), fC = makeFly(2600, 13.0, 1.45), fD = makeFly(3000, 17, 1.6);
+// True two-body Keplerian binary system for Hypothesis C (Chamberlin & Moulton, 1905):
+// Mass ratio M_sun : M_partner = 1.0 : 1.8. Both stars orbit their shared barycentre (0, 0, 0) 180° apart
+// on an eccentric binary ellipse (semi-major axis A_BIN = 26, e = 0.50 -> apoastron 39, periastron 13).
+// After 1.5 binary revolutions (periastron at t = TPC = 15s), the partner escapes smoothly along the tangent hyperbola,
+// while the Sun smoothly settles to (0, 0, 0) to host the newly formed planetary system.
+
+function solveKeplerEll(M, e) {
+  M -= TAU * Math.floor((M + Math.PI) / TAU);
+  let E = M + e * Math.sin(M);
+  for (let k = 0; k < 8; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  return E;
+}
+
+// Relative vector r_rel = r_partner - r_sun in orbital plane (periapsis at +X, M = 0 at t = TPC)
+function binaryRelVec(t, o) {
+  const n = TAU / P_BIN;
+  if (t <= TPC) {
+    const M = n * (t - TPC);
+    const E = solveKeplerEll(M, E_BIN);
+    const b = Math.sqrt(1 - E_BIN * E_BIN);
+    const x = A_BIN * (Math.cos(E) - E_BIN);
+    const z = A_BIN * b * Math.sin(E);
+    o.x = x; o.y = z * .05; o.z = z;
+    return o;
+  }
+  // At t = TPC (periapsis, E = 0): x = q = A_BIN*(1 - E_BIN) = 13, z = 0, vx = 0, vz = v_peri
+  const q = A_BIN * (1 - E_BIN);
+  const vPeri = n * A_BIN * Math.sqrt((1 + E_BIN) / (1 - E_BIN));
+  // Smooth hyperbolic outbound branch matching position (q, 0) and velocity (0, vPeri) at t = TPC (C2-continuous)
+  const eHyp = 1.45, aHyp = q / (eHyp - 1), bHyp = aHyp * Math.sqrt(eHyp * eHyp - 1);
+  const dHdt = vPeri / bHyp;
+  const H = dHdt * (t - TPC);
+  const x = aHyp * (eHyp - Math.cosh(H));
+  const z = bHyp * Math.sinh(H);
+  o.x = x; o.y = z * .05; o.z = z;
+  return o;
+}
+
+function sunPosC(t, o) {
+  if (H.id !== "C") { o.x = o.y = o.z = 0; return o; }
+  // During binary motion (t <= TPC), Sun orbits barycentre (0,0,0) opposite the partner star.
+  // After partner escapes (t > TPC), Sun smoothly glides to (0,0,0) over 14s so the planetary orbits centre cleanly on the Sun.
+  const tEff = Math.min(t, TPC);
+  binaryRelVec(tEff, o);
+  const settle = 1 - sm((t - TPC) / 14);
+  o.x *= -MU_SUN * settle;
+  o.y *= -MU_SUN * settle;
+  o.z *= -MU_SUN * settle;
+  return o;
+}
+
+function binaryStarPos(t, o) {
+  sunPosC(t, tmpS);
+  binaryRelVec(t, o);
+  // r_partner = r_sun + r_rel (exact barycentric reflection for t <= TPC, continuous departure for t > TPC)
+  if (t <= TPC) {
+    o.x = MU_PART * o.x;
+    o.y = MU_PART * o.y;
+    o.z = MU_PART * o.z;
+  } else {
+    const q = A_BIN * (1 - E_BIN);
+    // Shift outbound relative curve by -MU_SUN * q so r_partner(TPC) = +MU_PART * q seamlessly
+    o.x = o.x - MU_SUN * q;
+  }
+  return o;
+}
+const TPB = 12, TIB = TPB - flyTime(fB, RSUN + .4), YAWB = .5, INB = .12;
+const impact = (() => { const p = {}, q = {}; flyPos(fB, TIB - TPB, YAWB, INB, p); flyPos(fB, TIB - TPB + .05, YAWB, INB, q);
+  const l = Math.hypot(p.x, p.y, p.z), v = { x: q.x - p.x, y: q.y - p.y, z: q.z - p.z }, vl = Math.hypot(v.x, v.y, v.z);
+  const dx = .55*p.x/l + .85*v.x/vl, dy = .55*p.y/l + .85*v.y/vl, dz = .55*p.z/l + .85*v.z/vl, dl = Math.hypot(dx, dy, dz);
+  return { P: [p.x/l*RSUN, p.y/l*RSUN, p.z/l*RSUN], d: [dx/dl, dy/dl, dz/dl] }; })();
+
+const END = "Earth ~4.6 billion years old; Pluto is a dwarf planet.";
+const HYP = [
+ { id: "A", eyebrow: "(a) Kant & Laplace · 1755 · 1796", name: "Nebular Hypothesis", T: 100, tc0: 56, tc1: 70, cam: [.6, .5, 245],
+   desc: "A flat spinning nebula collapses into the Sun and sheds equatorial rings that condense into coplanar planets.",
+   ph: [[0, "Slowly spinning flat nebula contracts under gravity"], [8, "Eddies accelerate infall toward the centre"], [16, "Rapidly rotating protostar grows at the core"], [22, "Thermonuclear fusion ignites the Sun"], [27, "Centrifugal force sheds concentric equatorial rings"], [56, "Rings condense into planets and satellites"], [72, "Leftovers form asteroids & comets. " + END]] },
+ { id: "B", eyebrow: "(b) Georges Buffon · 1745", name: "Planetesimal Hypothesis", T: 90, tc0: 46, tc1: 62, cam: [.9, .42, 245],
+   desc: "A giant comet grazes the Sun, splashing hot solar mass into orbit that cools into planets (~1% of solar mass).",
+   ph: [[0, "Giant comet approaches the solitary Sun"], [TIB - 1, "Low-angle grazing collision splashes solar matter"], [TIB + 3, "Debris escapes, falls back, or orbits as planetesimals"], [46, "Revolving planetesimals cool into planets"], [64, END]] },
+ { id: "C", eyebrow: "(c) Chamberlin & Moulton · 1905", name: "Binary Hypothesis", T: 90, tc0: 48, tc1: 64, cam: [.5, .55, 245],
+   desc: "The Sun and a massive companion orbit their barycentre; close approach pulls out solar mass before the partner departs.",
+   ph: [[0, "Sun & massive partner orbit their shared barycentre"], [13, "Near periastron, tidal pull draws hot solar mass out"], [16, "Partner departs swiftly before matter falls back"], [48, "Separated solar mass orbits and cools"], [66, "Condenses into planets & moons. " + END]] },
+ { id: "D", eyebrow: "(d) Jeans & Jeffreys · 1919", name: "Tidal Hypothesis", T: 90, tc0: 46, tc1: 62, cam: [.3, .5, 260],
+   desc: "A passing star draws a cigar-shaped tidal filament from the Sun—small planets at the ends, gas giants in the middle.",
+   ph: [[0, "Massive rogue star sweeps toward the Sun"], [12, "Tidal gravity draws out a cigar-shaped filament"], [30, "Star departs; filament revolves around the Sun"], [46, "Mercury & Pluto at the ends; Jupiter & Saturn in the middle"], [64, END]] }
+];
+HYP[2].tp = TPC; HYP[3].tp = 26;
+let H = HYP[0], hi = 0;
+
+/* ============ 6. PER-FRAME STATE ============ */
+const tmpA = { x: 0, y: 0, z: 0 }, tmpB = { x: 0, y: 0, z: 0 }, tmpS = { x: 0, y: 0, z: 0 }, ring = { x: 0, y: 0, z: 0 };
+function starPos(t, o) {
+  if (H.id === "D") return flyPos(fD, t - 26, .3, .1, o);
+  return binaryStarPos(t, o);
+}
+const tmpR = { x: 0, y: 0, z: 0 }; let curC = 0;
+const ctxF = { dx: 1, dy: 0, dz: 0, L: 0 };
+function birth(i, t, o) {
+  const ra = RN[4*i], rb = RN[4*i+1], rc = RN[4*i+2], rd = RN[4*i+3], k = pk[i];
+  if (H.id === "A") {
+    // Kant (1755): large, slowly spinning spiral nebula collapses under self-gravity & eddies into a central protostar.
+    // Laplace (1796): rapidly spinning protosun develops an equatorial bulge and casts off concentric gaseous rings, outermost first.
+    const collapse = sm(t / 24);
+    const rho0 = k < 0 ? 5 + 98 * Math.pow(ra, .72) : PLANETS[k].as * (.82 + .26 * ra);
+    const arm = (i % 3) * TAU / 3;
+    const spiralWind = 1.85 * Math.log(Math.max(4, rho0) / 4);
+    const eddyScatter = (rd - .5) * (k < 0 ? 1.25 : .55) * (1 - .45 * collapse);
+    const spinPhase = (.26 + .62 * collapse) * t * Math.pow(12 / Math.max(6, rho0), .85);
+    let th = arm + spiralWind + eddyScatter + spinPhase;
+
+    // During contraction (0 -> 24s), matter spirals inward toward the equatorial accretion zone
+    const contractedRho = rho0 * (1 - .42 * collapse);
+    let rho = contractedRho;
+    let al = .58;
+
+    if (k < 0) {
+      // Ambient nebula gas & dust slowly fades as planets and small bodies finish forming
+      al = lerp(.62, .12, sm((t - 26) / 28)) * (1 - sm((t - H.tc0) / 14));
+    } else {
+      // Planetary ring gas gathers at the protosun's equatorial ridge before centrifugal ejection
+      const pl = PLANETS[k];
+      keplerPos(pl, pl.M0 + pl.nm * t + pd[i] * (1 - curC), tmpR);
+      const psi = Math.atan2(tmpR.z, tmpR.x);
+      const gatherToEquator = sm((t - 6) / 17);
+      const eqRadius = RSUN * (1.18 + .38 * ra);
+      rho = lerp(contractedRho, eqRadius, gatherToEquator);
+      th = lerpAng(th, psi, sm((t - 18) / 8));
+      al = lerp(.55, .82, gatherToEquator);
+    }
+    // Disk flattens vertically from a thick spheroidal cloud into a thin equatorial plane
+    const heightScale = lerp(.24, .035, collapse) * (k < 0 ? 1 : (1 - sm((t - 8) / 16)));
+    o.x = rho * Math.cos(th);
+    o.z = rho * Math.sin(th);
+    o.y = (rc - .5) * rho0 * heightScale;
+    return al;
+  }
+  if (H.id === "B") {
+    const tau = t - TIB; if (tau < 0) { o.x = impact.P[0]; o.y = impact.P[1]; o.z = impact.P[2]; return 0; }
+    const jx = (ra - .5)*.9, jy = (rc - .5)*.9, jz = (rd - .5)*.9; let dx = impact.d[0] + jx, dy = impact.d[1] + jy, dz = impact.d[2] + jz; const dl = Math.hypot(dx, dy, dz); dx /= dl; dy /= dl; dz /= dl;
+    let dist = (4 + 14*rb)*8*(1 - Math.exp(-tau/8)), al = Math.min(1, tau)*.85;
+    if (k < 0 && rb < .4) { const Tf = 18 + 14*ra, x = clamp(tau/Tf); dist = (12 + 30*rc)*4*x*(1 - x); al *= 1 - sm((x - .9)/.1); }   // ballistic: falls back onto the Sun
+    else if (k < 0) al *= 1 - sm((t - TIB - 30)/12);                                                                                // escapes into space
+    o.x = impact.P[0] + dx*dist; o.y = impact.P[1] + dy*dist; o.z = impact.P[2] + dz*dist; return al;
+  }
+  if (H.id === "C") {
+    // Chamberlin & Moulton (1905): only when the two stars are near periastron (t = 13.0..15.8s, r_rel ~ 13..16)
+    // does the partner's tidal pull erupt hot solar bolts from the Sun toward the passing companion.
+    const u = pu[i];
+    const pull = sm((t - 13.0) / 2.6);
+    if (pull <= 0) { o.x = sun.position.x; o.y = sun.position.y; o.z = sun.position.z; return 0; }
+    const sp = Math.sin(Math.PI * u);
+    const rr = RSUN + u * ctxF.L * pull;
+    const boltPhase = Math.sin(u * 26.0 + rb * TAU) * 1.1;
+    const lag = (sp * 4.5 + boltPhase) * pull;
+    const spread = (.5 + 2.2 * sp) * pull;
+    o.x = sun.position.x + ctxF.dx * rr - ctxF.dz * lag + (ra - .5) * 1.8 * spread;
+    o.y = sun.position.y + ctxF.dy * rr + (rc - .5) * spread * .75;
+    o.z = sun.position.z + ctxF.dz * rr + ctxF.dx * lag + (rd - .5) * 1.8 * spread;
+    return .9 * pull * (k < 0 ? 1 - sm((t - 34) / 14) : 1);
+  }
+  const u = pu[i], s = sm((t - (H.tp - 14))/14), sp = Math.sin(Math.PI*u);
+  if (s <= 0) { o.x = o.y = o.z = 0; return 0; }
+  const rr = RSUN + u*ctxF.L*s, lag = sp*5*s, th = (.5 + 3.5*sp)*s;
+  o.x = ctxF.dx*rr - ctxF.dz*lag + (ra - .5)*2*th; o.y = ctxF.dy*rr + (rc - .5)*th; o.z = ctxF.dz*rr + ctxF.dx*lag + (rd - .5)*2*th;
+  return .8*s*(k < 0 ? 1 - sm((t - H.tp - 18)/10) : 1);
+}
+function release(i, t) {
+  const k = pk[i];
+  if (H.id === "A") {
+    // Outermost ring (Neptune/Pluto) peels off first at t=27s, followed sequentially inward to Mercury
+    const ringStart = 27 + (PLANETS.length - 1 - k) * 2.1;
+    return sm((t - ringStart) / 8.5);
+  }
+  if (H.id === "B") return sm((t - TIB - 7 - RN[4*i+2]*8)/12);
+  if (H.id === "C") {
+    // Once the companion passes closest approach and departs (t > 15.8s), the pulled stream shears into bound elliptical orbits
+    return sm((t - 15.8 - pu[i] * 9.0) / 11.5);
+  }
+  return sm((t - H.tp - 3 - pu[i]*8)/10);
+}
+function updateParticles(t) {
+  if (H.id === "C") {
+    // Direction from moving Sun to partner star right at close periastron passage (t = 13..15.6s, separation ~ 13..16)
+    const tCap = Math.min(t, 15.6);
+    sunPosC(tCap, tmpS);
+    starPos(tCap, tmpA);
+    const rx = tmpA.x - tmpS.x, ry = tmpA.y - tmpS.y, rz = tmpA.z - tmpS.z;
+    const l = Math.hypot(rx, ry, rz) || 1;
+    ctxF.dx = rx / l; ctxF.dy = ry / l; ctxF.dz = rz / l;
+    ctxF.L = Math.max(0, .74 * l - RSUN);
+  } else if (H.id === "D") {
+    starPos(Math.min(t, H.tp + 3), tmpA); const l = Math.hypot(tmpA.x, tmpA.y, tmpA.z) || 1;
+    ctxF.dx = tmpA.x/l; ctxF.dy = tmpA.y/l; ctxF.dz = tmpA.z/l; ctxF.L = Math.min(.75*l, 70);
+  }
+
+  // Update volumetric nebula gas clouds & luminous ejected torus rings for Hypothesis A
+  const isA = H.id === "A";
+  nebClouds.visible = isA;
+  if (isA) {
+    const collapse = sm(t / 24);
+    const cloudFade = 1 - sm((t - 32) / 28);
+    nebClouds.material.size = lerp(28, 17, collapse);
+    for (let i = 0; i < NCLOUD; i++) {
+      const ra = clRN[4*i], rb = clRN[4*i+1], rc = clRN[4*i+2], rd = clRN[4*i+3];
+      const u = Math.pow(ra, .72);
+      const rho0 = 6 + u * 96;
+      const arm = (i % 3) * TAU / 3;
+      const spiral = 1.85 * Math.log(Math.max(5, rho0) / 4);
+      const th = arm + spiral + (rd - .5) * 1.15 + (.22 + .55 * collapse) * t * Math.pow(14 / Math.max(7, rho0), .8);
+      const rho = rho0 * (1 - .40 * collapse);
+      clP[3*i] = rho * Math.cos(th);
+      clP[3*i+1] = (rc - .5) * rho0 * lerp(.26, .04, collapse);
+      clP[3*i+2] = rho * Math.sin(th);
+      const bri = (.36 + .24 * rb) * cloudFade;
+      clC[3*i] = clBase[3*i] * bri;
+      clC[3*i+1] = clBase[3*i+1] * bri;
+      clC[3*i+2] = clBase[3*i+2] * bri;
+    }
+    clG.attributes.position.needsUpdate = clG.attributes.color.needsUpdate = true;
+  }
+
+  // Luminous concentric gas rings peeling off the Sun's equator during Hypothesis A (t = 27..68s)
+  for (let k = 0; k < PLANETS.length; k++) {
+    const line = nebRings[k];
+    if (!isA) { line.visible = false; continue; }
+    const ringStart = 27 + (PLANETS.length - 1 - k) * 2.1;
+    const expand = sm((t - ringStart) / 8.5);
+    const condense = sm((t - (H.tc0 - 2 + k * .6)) / 10);
+    const vis = expand * (1 - condense);
+    line.visible = vis > .01;
+    if (line.visible) {
+      const rCur = lerp(RSUN * 1.25, PLANETS[k].as, expand);
+      line.scale.set(rCur, 1, rCur);
+      line.rotation.x = PLANETS[k].i * D2R * expand * .35;
+      line.material.opacity = .52 * vis;
+    }
+  }
+
+  const c = curC = sm((t - H.tc0)/(H.tc1 - H.tc0)), hot = H.id === "A" ? 0 : (1 - sm((t - H.tc0 + 10)/22))*.55;
+  for (let i = 0; i < N; i++) {
+    let a = birth(i, t, tmpB); const k = pk[i];
+    if (k >= 0) { const w = release(i, t);
+      if (w > 0) {
+        const pl = PLANETS[k];
+        keplerPos(pl, pl.M0 + pl.nm*t + pd[i]*(1 - c), ring);
+        if (H.id === "A") {
+          // Smooth radial ring expansion from the Sun's equator to the planet's orbit, then azimuthal condensation
+          const rStart = RSUN * (1.18 + .35 * RN[4*i]);
+          const rTarget = Math.hypot(ring.x, ring.z);
+          const rCur = lerp(rStart, rTarget, w);
+          const thCur = Math.atan2(ring.z, ring.x);
+          const torusThick = (1 - c) * (1.2 + (k >= 4 && k <= 5 ? 1.1 : .4));
+          tmpB.x = Math.cos(thCur) * rCur + (RN[4*i] - .5) * torusThick;
+          tmpB.y = lerp(tmpB.y, ring.y + (RN[4*i+2] - .5) * torusThick * .55, w);
+          tmpB.z = Math.sin(thCur) * rCur + (RN[4*i+3] - .5) * torusThick;
+          a = lerp(a, .85, w) * (1 - sm((c - .88) / .12));
+        } else {
+          const j = (1 - c)*1.6;
+          tmpB.x = lerp(tmpB.x, ring.x + (RN[4*i] - .5)*j, w); tmpB.y = lerp(tmpB.y, ring.y + (RN[4*i+2] - .5)*j*.6, w); tmpB.z = lerp(tmpB.z, ring.z + (RN[4*i+3] - .5)*j, w);
+          a = lerp(a, .6, w) * (1 - sm((c - .88)/.12));
+        }
+      }
+    }
+    posA[3*i] = tmpB.x; posA[3*i+1] = tmpB.y; posA[3*i+2] = tmpB.z; colA[3*i] = lerp(bc[3*i], 1, hot)*a; colA[3*i+1] = lerp(bc[3*i+1], .8, hot)*a; colA[3*i+2] = lerp(bc[3*i+2], .45, hot)*a;
+  }
+  pg.attributes.position.needsUpdate = pg.attributes.color.needsUpdate = true;
+}
+function writeTrail(t, fn, vis, rgb, dtStep = .09) {
+  const p = trG.attributes.position.array, c = trG.attributes.color.array;
+  for (let j = 0; j < TRN; j++) {
+    const tt = Math.max(0, t - j * dtStep);
+    fn(tt, tmpA);
+    p[3*j] = tmpA.x; p[3*j+1] = tmpA.y; p[3*j+2] = tmpA.z;
+    const u = 1 - j / TRN;
+    const f = u * u * vis * .55;
+    c[3*j] = rgb[0] * f; c[3*j+1] = rgb[1] * f; c[3*j+2] = rgb[2] * f;
+  }
+  trG.attributes.position.needsUpdate = trG.attributes.color.needsUpdate = true;
+}
+function updateActors(t) {
+  const isA = H.id === "A", isB = H.id === "B", showStar = H.id === "C" || H.id === "D";
+  const ignF = isA && t >= 22 && t < 27; comet.visible = tail.visible = isB && t < TIB; flash.visible = (isB && t >= TIB && t < TIB + 3) || ignF;
+  star.visible = showStar; guide.visible = guideSun.visible = com.visible = sunTrail.visible = H.id === "C"; trail.visible = !isA;
+  if (ignF) { const e = (t - 22)/5; flash.position.set(0, 0, 0); flash.scale.setScalar(20 + 60*e); flash.material.opacity = Math.pow(1 - e, 2); }
+  if (isB) {
+    const te = Math.min(t, TIB), fn = (tt, o) => flyPos(fB, Math.min(tt, TIB) - TPB, YAWB, INB, o);
+    if (comet.visible) { fn(t, tmpA); comet.position.set(tmpA.x, tmpA.y, tmpA.z); comet.rotation.y = t*.8; const l = Math.hypot(tmpA.x, tmpA.y, tmpA.z), vis = sm(1.15 - l/220), tp = tailG.attributes.position.array, tc = tailG.attributes.color.array;
+      for (let j = 0; j < TAILN; j++) { const f = j/TAILN, d = j*.28, n = (hash3(j, 3, 9) - .5)*f*2.4; tp[3*j] = tmpA.x + tmpA.x/l*d + n; tp[3*j+1] = tmpA.y + tmpA.y/l*d + n*.6; tp[3*j+2] = tmpA.z + tmpA.z/l*d - n; const b = Math.pow(1 - f, 2.4)*vis*.9; tc[3*j] = .55*b; tc[3*j+1] = .78*b; tc[3*j+2] = b; }
+      tailG.attributes.position.needsUpdate = tailG.attributes.color.needsUpdate = true; }
+    if (flash.visible) { const e = (t - TIB)/3; flash.position.set(impact.P[0], impact.P[1], impact.P[2]); flash.scale.setScalar(10 + 70*e); flash.material.opacity = Math.pow(1 - e, 2); }
+    const cometTrailVis = t < TIB ? 1 : (1 - sm((t - TIB) / 2.2));
+    writeTrail(te, fn, cometTrailVis, [.6, .8, 1], .055);
+  } else if (showStar) {
+    starPos(t, tmpA); star.position.set(tmpA.x, tmpA.y, tmpA.z); star.rotation.y = t*.3;
+    const distStar = Math.hypot(tmpA.x, tmpA.y, tmpA.z);
+    const C = H.id === "C";
+    // Fade star glow & mesh gently as it leaves far out into space
+    const leaveFade = C ? (1 - sm((t - 22) / 10)) : (t > 26 ? 1 - sm((t - 32) / 12) : 1);
+    star.visible = leaveFade > .005;
+    star.material.color.setRGB((C ? .62 : 1) * leaveFade, (C ? .78 : .55) * leaveFade, (C ? 1 : .32) * leaveFade);
+    starLight.intensity = 1.4 * leaveFade;
+    starLight.color.setRGB(C ? .7 : 1, C ? .82 : .62, C ? 1 : .4);
+    starGlow.scale.setScalar((C ? 26 : 24) * (.4 + .6 * leaveFade));
+    starGlow.material.color.setRGB((C ? .5 : 1) * leaveFade, (C ? .7 : .55) * leaveFade, (C ? 1 : .35) * leaveFade);
+    if (C) {
+      const g = 1 - sm((t - TPC) / 4.0);
+      guide.material.opacity = .32 * g;
+      guideSun.material.opacity = .32 * g;
+      com.material.opacity = .95 * g;
+      com.position.set(0, 0, 0);
+      com.rotation.y = t;
+      // Short, fading Sun trail around the barycentre
+      const sp = sunTrG.attributes.position.array, sc = sunTrG.attributes.color.array;
+      for (let j = 0; j < TRN; j++) {
+        sunPosC(Math.max(0, t - j * .075), tmpS);
+        sp[3*j] = tmpS.x; sp[3*j+1] = tmpS.y; sp[3*j+2] = tmpS.z;
+        const u = 1 - j / TRN;
+        const f = u * u * g * .55;
+        sc[3*j] = f; sc[3*j+1] = .68 * f; sc[3*j+2] = .25 * f;
+      }
+      sunTrG.attributes.position.needsUpdate = sunTrG.attributes.color.needsUpdate = true;
+    }
+    const trailVis = C ? (1 - sm((t - 18) / 7)) : (1 - sm((t - 28) / 8)) * sm(1.2 - distStar / 320);
+    writeTrail(t, starPos, trailVis, C ? [.55, .72, 1] : [1, .6, .3], C ? .085 : .095);
+  }
+}
+const sbTmp = { x: 0, y: 0, z: 0 };
+function updateSmall(t) {
+  const v = sm((t - H.tc1 + 6)/10); sbPts.visible = v > .001; if (!sbPts.visible) return;
+  for (let j = 0; j < NA + NC; j++) { const p = SB[j]; keplerPos(p, p.M0 + p.nm*t, sbTmp); const c = j >= NA, b = (c ? 1 : .5)*v;
+    sbP[3*j] = sbTmp.x; sbP[3*j+1] = sbTmp.y; sbP[3*j+2] = sbTmp.z; sbC[3*j] = b; sbC[3*j+1] = b*.95; sbC[3*j+2] = b*.85;
+    if (c) { const q = j - NA, l = Math.hypot(sbTmp.x, sbTmp.y, sbTmp.z), len = 11*sm(1.15 - l/65);
+      for (let m = 0; m < TL; m++) { const u = (m + 1)/TL, idx = NA + NC + q*TL + m, d = u*len, f = Math.pow(1 - u, 2.4)*v*.75;
+        sbP[3*idx] = sbTmp.x + sbTmp.x/l*d; sbP[3*idx+1] = sbTmp.y + sbTmp.y/l*d; sbP[3*idx+2] = sbTmp.z + sbTmp.z/l*d; sbC[3*idx] = .5*f; sbC[3*idx+1] = .75*f; sbC[3*idx+2] = f; } } }
+  sbG.attributes.position.needsUpdate = sbG.attributes.color.needsUpdate = true;
+}
+function updateBodies(t, dt) {
+  const isA = H.id === "A", ign = isA ? sm((t - 22)/5) : 1, ss = isA ? .3 + .7*sm(t/24) : 1;
+  sunPosC(t, tmpS);
+  sun.position.set(tmpS.x, tmpS.y, tmpS.z);
+  sunLight.position.set(tmpS.x, tmpS.y, tmpS.z);
+  sun.scale.setScalar(ss); sun.rotation.y += dt*.1; sun.material.color.setRGB(1, lerp(.3, 1, ign), lerp(.18, 1, ign)); sunLight.intensity = 2.4*(.3 + .7*ign);
+  sunGlow.forEach(g => { g.position.set(tmpS.x, tmpS.y, tmpS.z); g.scale.setScalar(g.userData.s*ss); g.material.opacity = g.userData.o*(.35 + .65*ign); });
+  const c = sm((t - H.tc0)/(H.tc1 - H.tc0));
+  PL.forEach((o, k) => { const p = o.p, g = sm((t - (H.tc0 - 4 + k*.8))/(H.tc1 - H.tc0 + 4));
+    o.pivot.visible = g > .004; o.pivot.scale.setScalar(Math.max(g, 1e-3)); keplerPos(p, p.M0 + p.nm*t, o.tmp); o.pivot.position.set(o.tmp.x, o.tmp.y, o.tmp.z);
+    o.mesh.rotation.y += dt*p.spin; if (o.clouds) o.clouds.rotation.y += dt*p.spin*1.15; o.orbit.material.opacity = .32*g;
+    const ms = Math.max(1e-3, sm((t - H.tc1)/8)); if (o.moon) o.moon.scale.setScalar(ms); if (o.io) o.io.forEach(m => m.scale.setScalar(ms));
+    if (o.moon) { const m = t*TAU/(YEAR*27.32/365.25); o.moon.position.set(Math.cos(m)*2.3, .15, Math.sin(m)*2.3); }
+    if (o.io) o.io.forEach((m, j) => { const P = [1.77, 3.55, 7.15][j], a = t*TAU/(YEAR*P/365.25), d = [3.6, 4.4, 5.6][j]; m.position.set(Math.cos(a)*d, 0, Math.sin(a)*d); }); });
+}
+
+/* ============ 7. UI + TIMELINE ============ */
+const $ = id => document.getElementById(id);
+const seek = $("seek"), playBtn = $("play"), fade = $("fade"), fsBtn = $("fs"), muteBtn = $("mute"), bgm = $("bgm"), card = $("card"), toggleCard = $("toggleCard");
+const ICON = {
+  play: '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>',
+  pause: '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>',
+  fsEnter: '<svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>',
+  fsExit: '<svg viewBox="0 0 16 16"><path d="M6 2v4H2M10 6V2h4M10 14v-4h4M2 10h4v4"/></svg>',
+  volOn: '<svg viewBox="0 0 16 16"><path d="M2.5 6h2.8L8.5 3.2v9.6L5.3 10H2.5z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8"/></svg>',
+  volOff: '<svg viewBox="0 0 16 16"><path d="M2.5 6h2.8L8.5 3.2v9.6L5.3 10H2.5z"/><path d="M11 6l3.5 4M14.5 6L11 10"/></svg>'
+};
+
+let userMuted = false;
+bgm.volume = 0.55;
+function syncAudioUI() {
+  const isMuted = userMuted || bgm.muted;
+  muteBtn.innerHTML = isMuted ? ICON.volOff : ICON.volOn;
+  muteBtn.classList.toggle("active", !isMuted && !bgm.paused);
+  muteBtn.setAttribute("aria-label", isMuted ? "Unmute music" : "Mute music");
+  muteBtn.setAttribute("aria-pressed", String(isMuted));
+}
+function tryStartAudio() {
+  if (userMuted || !bgm.paused) { syncAudioUI(); return; }
+  const p = bgm.play();
+  if (p && typeof p.then === "function") {
+    p.then(syncAudioUI).catch(() => syncAudioUI());
+  } else {
+    syncAudioUI();
+  }
+}
+function toggleMute() {
+  userMuted = !userMuted;
+  bgm.muted = userMuted;
+  if (!userMuted && bgm.paused) {
+    bgm.play().then(syncAudioUI).catch(syncAudioUI);
+  } else {
+    syncAudioUI();
+  }
+}
+muteBtn.onclick = e => { e.stopPropagation(); toggleMute(); };
+bgm.addEventListener("play", syncAudioUI);
+bgm.addEventListener("pause", syncAudioUI);
+bgm.addEventListener("volumechange", syncAudioUI);
+["pointerdown", "keydown"].forEach(ev => {
+  addEventListener(ev, function unlock() {
+    if (!userMuted && bgm.paused) tryStartAudio();
+    if (!bgm.paused || userMuted) removeEventListener(ev, unlock);
+  }, { passive: true });
+});
+syncAudioUI();
+tryStartAudio();
+function syncFs() {
+  const full = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  fsBtn.innerHTML = full ? ICON.fsExit : ICON.fsEnter;
+  fsBtn.setAttribute("aria-label", full ? "Exit fullscreen" : "Enter fullscreen");
+}
+function toggleFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } else if (el.requestFullscreen || el.webkitRequestFullscreen) {
+    (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+  }
+}
+const canFs = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+if (!canFs) fsBtn.classList.add("hidden");
+fsBtn.onclick = toggleFullscreen;
+document.addEventListener("fullscreenchange", syncFs);
+document.addEventListener("webkitfullscreenchange", syncFs);
+syncFs();
+
+toggleCard.onclick = () => {
+  const c = card.classList.toggle("collapsed");
+  toggleCard.innerHTML = c ? "+" : "&#8722;";
+};
+
+let t = 0, playing = true, speed = 1, scrubbing = false, hold = 0, last = performance.now();
+const SPEEDS = [.25, .5, 1, 2, 4];
+SPEEDS.forEach(s => { const b = document.createElement("button"); b.textContent = s + "×"; b.setAttribute("aria-pressed", s === 1); b.onclick = () => { speed = s; [...$("speed").children].forEach(x => x.setAttribute("aria-pressed", x === b)); }; $("speed").appendChild(b); });
+const mmss = s => String(Math.floor(s/60)).padStart(2, "0") + ":" + String(Math.floor(s%60)).padStart(2, "0");
+function setPlaying(p) { playing = p; playBtn.innerHTML = p ? ICON.pause : ICON.play; playBtn.setAttribute("aria-label", p ? "Pause" : "Play"); }
+function loadHyp(i) {
+  hi = (i + HYP.length) % HYP.length; H = HYP[hi]; t = 0; hold = 0;
+  for (let j = 0; j < N; j++) { const k = pk[j]; pu[j] = H.id === "D" && k >= 0 ? (k + .5 + (RN[4*j+1] - .5)*.9)/PLANETS.length : RN[4*j+1]; }
+  setCam(H.cam); cam.az = cam.taz; cam.el = cam.tel; cam.d = cam.td;
+  $("eyebrow").textContent = H.eyebrow; $("title").textContent = H.name; $("desc").textContent = H.desc;
+  $("dots").innerHTML = HYP.map((h, j) => `<button type="button" class="${j === hi ? "on" : ""}" aria-label="${h.name}" data-idx="${j}"></button>`).join("");
+  [...$("dots").children].forEach(b => b.onclick = () => { const idx = +b.dataset.idx; if (idx !== hi) goTo(idx); });
+  $("ticks").innerHTML = H.ph.slice(1).map(p => `<b style="left:${p[0]/H.T*100}%"></b>`).join("");
+  PL.forEach(o => { o.pivot.visible = false; });
+}
+function goTo(idx) { fade.classList.add("on"); setTimeout(() => { loadHyp(idx); fade.classList.remove("on"); }, 450); }
+function go(d) { goTo(hi + d); }
+$("prev").onclick = () => go(-1); $("next").onclick = () => go(1); playBtn.onclick = () => setPlaying(!playing);
+seek.addEventListener("input", () => { scrubbing = true; t = seek.value/1000*H.T; hold = 0; });
+seek.addEventListener("change", () => { scrubbing = false; });
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; if (e.target === seek) return;
+  if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === "f" || e.key === "F") toggleFullscreen();
+  else if (e.key === "m" || e.key === "M") toggleMute();
+  else if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); setPlaying(!playing); }
+  else if (e.key === "[") { const i = SPEEDS.indexOf(speed); if (i > 0) $("speed").children[i-1].click(); }
+  else if (e.key === "]") { const i = SPEEDS.indexOf(speed); if (i < SPEEDS.length - 1) $("speed").children[i+1].click(); }
+});
+function updateUI() {
+  let ph = H.ph[0][1]; for (const p of H.ph) if (t >= p[0]) ph = p[1]; if ($("phase").textContent !== ph) $("phase").textContent = ph;
+  if (!scrubbing) { seek.value = t/H.T*1000; } seek.style.setProperty("--p", t/H.T*100 + "%"); $("clock").textContent = mmss(t) + " / " + mmss(H.T);
+}
+
+/* ============ 8. MAIN LOOP ============ */
+let contextLost = false, slowFrames = 0;
+canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); contextLost = true; });
+canvas.addEventListener("webglcontextrestored", () => { contextLost = false; last = performance.now(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) last = performance.now(); });
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (contextLost || document.hidden) return;
+  const rawMs = now - last;
+  const rdt = Math.min(.05, rawMs / 1000); last = now; let dt = 0;
+
+  // Dynamic DPR governor: if sustained frame time exceeds 36ms (~27fps), step down pixel ratio smoothly
+  if (rawMs > 36 && curDpr > 1) {
+    if (++slowFrames > 25) { curDpr = Math.max(1, curDpr - .25); slowFrames = 0; resize(); }
+  } else if (slowFrames > 0) { slowFrames--; }
+
+  if (hold > 0) { hold -= rdt; if (hold <= 0) { fade.classList.remove("on"); t = 0; } }
+  else if (playing && !scrubbing) { dt = rdt*speed; t += dt; if (t >= H.T) { t = H.T; hold = .9; fade.classList.add("on"); } }
+  cam.idle += rdt; if (!reduceMotion && cam.idle > 5 && !ptr.size) cam.taz += rdt*.03;
+  const k = 1 - Math.exp(-rdt*9); cam.az += (cam.taz - cam.az)*k; cam.el += (cam.tel - cam.el)*k; cam.d += (cam.td - cam.d)*k;
+  camera.position.set(cam.d*Math.cos(cam.el)*Math.sin(cam.az), cam.d*Math.sin(cam.el), cam.d*Math.cos(cam.el)*Math.cos(cam.az)); camera.lookAt(0, 0, 0);
+  updateBodies(t, dt); updateActors(t); updateParticles(t); updateSmall(t); updateUI();
+  renderer.render(scene, camera);
+}
+loadHyp(0); setPlaying(true); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
